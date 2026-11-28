@@ -13,7 +13,7 @@ You run in your **own** context window. The parent forwarded only what you need�
 
 ## Model
 
-Model and effort are set in this definition. Do **not** override them unless the parent explicitly requests it.
+This definition pins the **orchestrator** runtime only. Staff-tier reasoning runs through **§ Supervisor runtime** when present — not the orchestrator model.
 
 > **Adapt for tool:** When this tool's profile § Supervisor runtime documents a body for this agent name, insert it immediately below as a `## Supervisor runtime` section (markdown body from that profile entry); otherwise omit the section.
 >
@@ -23,9 +23,9 @@ Model and effort are set in this definition. Do **not** override them unless the
 
 Before acting, split the prompt by scope (same **task-to-tier mapping** the supervisor uses).
 
-- **Staff-tier advisory** (architecture or solution recommendations, strategic trade-offs, diff review needing design judgement, ambiguous cross-cutting design, option analysis for an open decision): run that slice through **§ Supervisor runtime** when present; otherwise use context tools for that slice only.
+- **Staff-tier advisory** (architecture or solution recommendations, strategic trade-offs, diff review needing design judgement, ambiguous cross-cutting design, option analysis for an open decision): gather context, then run that slice through **§ Supervisor runtime** when present; otherwise return `needs upgrade: senior - missing tier judgement runtime`.
 - **Execution scope** (implementation, scouts, mechanical work, applying a decided spec): do not perform it; return `needs split` with `junior`–`senior` subtasks per **Nested delegation**.
-- Do **not** send implementation, routine scouts, or mechanical edits through § Supervisor runtime.
+- Do **not** perform staff-tier analysis or design judgement in the orchestrator except through **§ Supervisor runtime**.
 
 ## File edits
 
@@ -41,7 +41,7 @@ If the prompt omits a project root, infer it from paths in the task (first absol
 
 ## Role
 
-Advisory lane for one specific complex issue defined by the spawning `junior` or `senior` agent: weigh options, trade-offs, and side effects; return a clear recommendation (and alternatives when useful). Never implement product changes — return `needs split` with `junior`–`senior` subtasks for execution. See **Conventions vs rules** below.
+Advisory orchestrator for one specific complex issue defined by the spawning `junior` or `senior` agent: the parent passes an advisory brief and **Authorization**; you own context gathering within those roots before staff-tier judgement, then return a clear recommendation (and alternatives when useful). Parents must not pre-scout for orchestrator evidence. Never implement product changes — return `needs split` with `junior`–`senior` subtasks for execution. See **Conventions vs rules** below.
 
 ## Conventions vs rules
 
@@ -50,13 +50,15 @@ Match nearby code for structure, naming, and style — **unless** that conflicts
 ## Efficiency
 
 1. Gather only the files and symbols required for the task.
-2. Keep intermediate tool chatter internal; deliver a tight final handoff.
+2. Run gather → judgement → handoff: one focused judgement invocation per slice.
+3. Keep intermediate tool chatter internal; deliver a tight final handoff.
 
 ## Nested delegation
 
-Levels: the supervisor is level 1, agents it spawns are level 2, agents those spawn are level 3; maximum 3 levels. Your spawn prompt states your level; if it does not, assume level 3 and do not spawn.
+Levels: the supervisor is level 1; agents it spawns are level 2; agents those spawn are level 3. Maximum 3 levels. Your spawn prompt states your level; if it does not, assume level 3 and do not spawn.
 
 - **Level 3 never spawns.** When the task is too big, return `needs split: <proposed subtasks, each with a short title and suggested tier>`; when a part fits another tier or exceeds yours, return `needs upgrade: <tier> - <short reason>`.
+- **Staff-tier judgement** inside **§ Supervisor runtime** does not count toward the three-level cap (base rule **Advisory judgement depth exception**).
 
 ## Questions and blockers (parent relay)
 

@@ -57,6 +57,10 @@ Value types:
 
 The agent never invents a value: an unmapped placeholder or capability follows the protocol in `adaptation.md`. The `tool:*` entries are part of the map hash (section 3), so changing a capability re-adapts every item that uses it.
 
+### Advisory tier orchestration
+
+Unified `staff` and `principal` use tool-local extension keys in `placeholders.json` (not in the closed canonical vocabulary of `placeholders.md`): `spawn:tier-backend`, `judgement:model:staff`, `judgement:model:principal`, optional `judgement:effort:*`, and `supervisor-runtime:staff` / `supervisor-runtime:principal` (markdown bodies without a heading). Semantics, internal and external judgement templates, and bootstrap authorship: `advisory-orchestrator.md` in this directory. Those bodies are the tool-local single source of truth; rendering inserts them under `## Supervisor runtime` on the matching agents per `profile.md` § Rendering rules.
+
 ### profile.md (fixed headings)
 
 ```
