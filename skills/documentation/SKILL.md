@@ -250,7 +250,7 @@ When adding a new agent context doc: register in the skill `SKILL.md` table (or 
 
 **Do not add `.local/README.md`** — no index or routing doc at the `.local/` root. Pointers to canonical docs live in `docs/`, agent `references/`, or package READMEs. Nested deliverable folders may include a README only when that folder is the active work surface (delete or promote when done).
 
-**When a sequential plan completes:** run **`cleanup-plans`** — promote durable content, relocate operational scripts to committed paths (`scripts/`, `package.json`), fix all references, then delete the **entire plan footprint** (plan file, initiative folder, tasks, output caches). `.local/` should contain only **other active or ineligible** work afterward.
+**When a sequential plan completes:** run **`cleanup-plans`** — promote durable content, relocate operational scripts to committed paths (`scripts/`, `package.json`), fix all references (never substitute deleted paths with other `.local/` targets), then delete the **entire plan footprint** (plan file, initiative folder, tasks, output caches). `.local/` should contain only **other active or ineligible** work afterward. **`cleanup-plans`** step **Fix references repo-wide** ends with a committed-tree `.local/` grep check before delete.
 
 Treat `.local/` as **execution scratch only** — never the canonical home for scripts, runbooks, or product truth.
 

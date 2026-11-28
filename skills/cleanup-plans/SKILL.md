@@ -8,7 +8,7 @@ description: >-
   discover candidates by probing markdown in that folder's root — not by filename.
   Use when the user asks to cleanup plans, clean up .local/, or retire completed
   trackers after sequential-implementation — without leaving orphaned subfolders.
-invocation: explicit
+disable-model-invocation: true
 ---
 
 # Cleanup plans
@@ -187,7 +187,13 @@ If relocation is non-trivial and the user did not authorize scope expansion → 
 
 ### 5. Fix references repo-wide
 
-Search committed docs, runbooks, `package.json`, and agent references for paths on the footprint. Replace with canonical `docs/`, `scripts/`, or conventions targets. Re-run until **nothing** points at paths you will delete.
+Search committed docs, runbooks, `package.json`, and agent references for paths on the footprint. Replace with canonical `docs/`, `scripts/`, or conventions targets per the **`documentation`** skill (no committed links to `.local/` — see § **`docs/` rules** and checklist).
+
+**Forbidden when substituting deleted footprint paths:** pointing at **any** other `.local/` path (another plan file, initiative folder, `notes/`, or “active” plan still in `PLANS_DIR`). Pick `docs/`, `scripts/`, runbooks, or agent `references/` only.
+
+**Verification (before step 6 or before report done):** search the **committed** tree (exclude `PLANS_DIR` and gitignored paths). Grep for `.local/` must return **zero** link/path hits; `~/.local/` home-dir toolchain paths and `.gitignore` entries for `.local/` do not count. Fix or promote until clean.
+
+Re-run reference search until **nothing** points at footprint paths you will delete.
 
 ### 6. Delete (footprint only)
 
@@ -291,19 +297,19 @@ After retirement of a completed plan: **no** `<slug>/` folder and **no** plan fi
 ## Example invocation
 
 ```
-{{tool:skill-prefix}}cleanup-plans /home/me/proj/.local
+/cleanup-plans /home/me/proj/.local
 
 Clean checkout-redesign.md and search-index.md.
 ```
 
 ```
-{{tool:skill-prefix}}cleanup-plans .local
+/cleanup-plans .local
 
 Clean all eligible plans; keep the vendor doc tree and CSV fixtures.
 ```
 
 ```
-{{tool:skill-prefix}}cleanup-plans .local
+/cleanup-plans .local
 
 Retire import-tool-plan — relocate importer to scripts/, then remove .local/import-tool/.
 ```
