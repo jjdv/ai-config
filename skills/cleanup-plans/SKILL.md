@@ -8,7 +8,7 @@ description: >-
   discover candidates by probing markdown in that folder's root — not by filename.
   Use when the user asks to cleanup plans, clean up .local/, or retire completed
   trackers after sequential-implementation — without leaving orphaned subfolders.
-disable-model-invocation: true
+invocation: explicit
 ---
 
 # Cleanup plans
@@ -297,19 +297,19 @@ After retirement of a completed plan: **no** `<slug>/` folder and **no** plan fi
 ## Example invocation
 
 ```
-/cleanup-plans /home/me/proj/.local
+{{tool:skill-prefix}}cleanup-plans /home/me/proj/.local
 
 Clean checkout-redesign.md and search-index.md.
 ```
 
 ```
-/cleanup-plans .local
+{{tool:skill-prefix}}cleanup-plans .local
 
 Clean all eligible plans; keep the vendor doc tree and CSV fixtures.
 ```
 
 ```
-/cleanup-plans .local
+{{tool:skill-prefix}}cleanup-plans .local
 
 Retire import-tool-plan — relocate importer to scripts/, then remove .local/import-tool/.
 ```

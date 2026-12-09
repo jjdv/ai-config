@@ -10,7 +10,7 @@ Repo path from `<xdg>/ai/repo-path`; the current tool's `placeholders.json`, `pr
 
 1. Read the canonical item. Skip it when it is in `profile.md` § Excluded items (`<kind>:<name>` or `<kind>:*`).
 2. Resolve every `{{kind:name}}` from `placeholders.json` verbatim (`tool:<capability>` too: string as is, list joined with `, `, `null` applies the recorded decision, section 5). `\{{` becomes a literal `{{`.
-3. Follow each `> **Adapt for tool:**` note using `profile.md` § Rendering rules, then drop the note line. Notes and unresolved placeholders never reach installed output.
+3. Follow each `> **Adapt for tool:**` note using `profile.md` § Rendering rules, then drop the note line. A body that a note inserts (a `supervisor-runtime:*` entry, `formats.md` § 2) gets the same resolution in this step: its `{{judgement:*}}` tokens take the map values, and a token with no entry is a render error. Notes and unresolved placeholders never reach installed output.
 4. Apply `profile.md` § Frontmatter rules per kind (rename, drop, derive keys; omit keys the tool lacks). Expand `readonly` into the keys of the `tool:*` entries for the read-only capability set (`placeholders.md`) laid out as `profile.md` § Frontmatter rules says; a `null` entry contributes no key. A capability with no entry in `placeholders.json` follows the unmapped protocol (section 5). A `readonly: true` agent on a tool that lays out no read-only restriction is a question (in the bootstrap preview, or in the run's scope question for a new agent), never installed silently: keep it, drop the agent, or accept it without the restriction.
 5. Bundled skill files are copied with the same placeholder resolution (text) or unchanged (binary); `assets/` is never copied. Where the tool installs no bundled files (`profile.md` § Rendering rules), they stay in the repo and a pointer to one in the rendered text becomes its path under the repo path. The files of `skills/update-harness/references/` are the exception: copied byte for byte with no resolution and no note handling (`formats.md` § 1).
 6. Items of a `file` mechanism (`formats.md` § 2, Single-file mechanism) are written as managed blocks in the shared file `profile.md` § Targets names; the registry `installed` value is `file:<kind>:<name>`.
@@ -32,7 +32,7 @@ An agent may use a throwaway helper in a scratch directory (never in the repo) t
 
 - Fresh install: values come from the map (`model:<name>`, `effort:<name>`; empty effort means omit the line).
 - Re-adaptation of an installed agent: the installed `model` and `effort` values are kept unless that map entry changed (`M!=M0`). An installed value that differs from the map is a local override: report it, do not treat it as drift.
-- Reverse adaptation: `model:` and `effort:` lines always return to `{{model:<name>}}` and `{{effort:<name>}}`, whatever the installed value. A model change is a local edit; it never reaches the repo.
+- Reverse adaptation: `model:` and `effort:` lines always return to the placeholders the canonical item uses (`{{model:<name>}}` and `{{effort:<name>}}`; for `staff` and `principal` those of `senior`), whatever the installed value. A model change is a local edit; it never reaches the repo.
 
 ## 4. Reverse adaptation and merges (tool to repo)
 
@@ -54,7 +54,7 @@ Stop, except for an agent's `model:` or `effort:` placeholder with no map entry,
 
 Run on every canonical file written or changed:
 
-- Only vocabulary placeholders; `{{model:*}}` and `{{effort:*}}` only in agent frontmatter. The files of `skills/update-harness/references/` are exempt: they document the placeholder grammar and note syntax (`formats.md` § 1); every other check still applies to them.
+- Only vocabulary placeholders; `{{model:*}}` and `{{effort:*}}` only in agent frontmatter; `{{judgement:*}}` in no canonical item (map values only). The files of `skills/update-harness/references/` are exempt: they document the placeholder grammar and note syntax (`formats.md` § 1); every other check still applies to them.
 - No tool name, vendor name, model name, tool-native tool name, tool key, MCP tool id, permission key or tool-specific action name (layering rule: maintainer guide). Capabilities are plain wording or `{{tool:<capability>}}`; third-party products are named, their tool keys never. Adaptation notes name none either.
 - Frontmatter uses only canonical keys (`formats.md` § 1); no leftover `> **Adapt for tool:**` handling text beyond the note itself.
 - Self-contained: no inline `@path` includes and no "see shared file" pointers (agents do not follow references). Where the tool installs bundled files (`profile.md` § Rendering rules), a pointer to a bundled file of the same item is allowed. Otherwise the pointer is replaced by the referenced content (for `update-harness` references: a read of the file from the repo path, `<xdg>/ai/repo-path`) when it can be resolved; otherwise ask.

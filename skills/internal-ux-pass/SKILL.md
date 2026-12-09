@@ -17,6 +17,8 @@ description: >-
 
 {{block:tool-note}}
 
+**Delegation:** mandatory **base** rule is the single source of truth for spawn policy, advisory authorization, tiers, levels, and scout behaviour; this skill does not restate it.
+
 **Design before build** for simple user-facing work: decide UX and UI **internally**, then implement. Do not present flow or screen options in chat. Do not ask the user except the **Escalation** case below.
 
 ## When to apply

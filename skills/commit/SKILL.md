@@ -17,19 +17,9 @@ Create git commit(s) from uncommitted changes unless the user narrows scope (e.g
 
 **Always propose before committing.** After delegated analysis, present the planned commit(s) in your **user-visible reply**, then **stop and wait for user approval** — do not `git add` or `git commit` until the user confirms with an **explicit approval phrase** (see below) or adjusts the proposal.
 
-## Delegation (mandatory)
+## Phases
 
-Per the **base** rule, the **supervisor** does not run git commands or read repo diffs in the main thread for commit work.
-
-| Phase | Who | What |
-| --- | --- | --- |
-| Analysis (Turn A) | `junior` subagent | `git status`, diffs, recent log, capability clustering, secrets screening on paths to stage, mixed-file / `git add -p` notes; return structured input for the proposal block |
-| Proposal (Turn A) | Supervisor | Format **Commit proposal** in chat from the subagent report; end turn without staging or committing |
-| Execute (Turn B+) | `junior` subagent | After explicit user approval, stage and `git commit` per the approved plan (including patch staging when the proposal says so); report SHAs and remaining `git status` |
-
-Spawn the analysis subagent in the **same turn** as `/commit` or a commit request. Include user scope exclusions and this skill's sections from **Scope analysis** through **Mixed-initiative files** in the subagent prompt.
-
-The supervisor may tighten wording in the proposal but must not invent clusters, paths, or messages without subagent evidence. If analysis is incomplete, re-spawn `junior` before showing a proposal.
+Per the **base** rule, the **supervisor** does not run git commands or read repo diffs in the main thread for commit work. Commit analysis and execute phases per this skill; agent spawns per **base** (analysis turn: `junior` returns structured input for the proposal; supervisor formats **Commit proposal**; execute turn after approval: `junior` stages and commits). Spawn analysis in the **same turn** as `{{tool:skill-prefix}}commit` or a commit request. Include user scope exclusions and this skill's sections from **Scope analysis** through **Mixed-initiative files** in the subagent prompt. The supervisor may tighten wording in the proposal but must not invent clusters, paths, or messages without subagent evidence. If analysis is incomplete, re-spawn `junior` before showing a proposal.
 
 ### Approval gate (hard)
 

@@ -15,6 +15,8 @@ description: >-
 
 {{block:tool-note}}
 
+**Delegation:** mandatory **base** rule is the single source of truth for spawn policy, advisory authorization, tiers, levels, and scout behaviour; this skill does not restate it.
+
 Turn an existing scope into a **findings report**: the as-built picture recovered first, then every aspect assessed level by level, each finding backed by evidence, improvements proposed only where warranted. **Read-only guarantee:** the assessment creates, edits or deletes no file anywhere, notes included. All communication happens in chat and all context stays in the chat history. Fixes are handed to `create-plan`, which takes the findings and agreements from the conversation.
 
 Not a diff-focused review and not `propose-plan` (greenfield decisions).
@@ -35,7 +37,7 @@ Levels are assessed top-down. Deep analysis for a level starts only after the le
 
 ## Roles, tiers, parallelism
 
-Roles, tier selection, gather/think splitting, parallelism and spawning follow `{{path:skills}}/propose-plan/SKILL.md` (Roles, Tier selection, Splitting for cost, Parallelism, Spawning), with these changes:
+Tier selection, gather/think splitting, parallelism and spawning follow **base** and `propose-plan` (**Tier selection**, **Splitting for cost**, **Parallelism**, **Phases**), with these changes:
 
 - Every agent is read-only and writes no files; subagents return results to the supervisor, who keeps them in the conversation.
 - Brief upkeep does not apply (no files are written).

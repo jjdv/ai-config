@@ -14,6 +14,8 @@ invocation: explicit
 
 {{block:tool-note}}
 
+**Delegation:** mandatory **base** rule is the single source of truth for spawn policy, advisory authorization, tiers, levels, and scout behaviour; this skill does not restate it.
+
 Act as a **thin executor** under **Delegation**: the supervisor writes each task's spec, the task's recorded **Agent** does the work, and the supervisor verifies and **updates progress as the last action** before starting the next task. Do not do task work yourself unless the user explicitly overrides.
 
 ## Run to completion (default)
@@ -105,7 +107,7 @@ Do not update the plan; the supervisor does (including from user-reported result
 The user already approved this task. You may read and write only under these roots without asking for per-file permission. Do not edit outside them. Do not commit unless asked.
 ```
 
-Run the task with the spawn call `{{tool:spawn-agent}}({{agent:senior}})`, using the recorded Agent in place of `senior` when it is `junior` or `senior`. A recorded `staff` or `principal` Agent is advisory-only and the supervisor never spawns it: spawn `senior` instead, with the recorded tier and any recorded **Agent approvals** in its prompt, and it spawns that tier per the base rule. When the plan has § **Autonomy & authorization**, use that plan's **Authorization** block instead of the generic one. Follow **Spawn policy** in the mandatory **base** rule.
+When the recorded **Agent** is `junior` or `senior`, run the task with `{{tool:spawn-agent}}` using that Agent. When the recorded **Agent** is `staff` or `principal`, the supervisor spawns that tier **directly** (level 2) with **Advisory spawn authorization**: general issue description only (**Advisory orchestrator brief**); include recorded **Agent approvals** for `principal` when required. When the plan has § **Autonomy & authorization**, use that plan's **Authorization** block instead of the generic one. Follow **Spawn policy** in the mandatory **base** rule.
 
 Task Agents run as level 2 (this supervisor is level 1): per **Delegation** they may spawn subtasks, or return `needs split` / `needs upgrade`.
 
@@ -167,7 +169,7 @@ When the plan marks **operator gates** (in `gates.md`, **Operator handoff**, or 
 
 ### Operator gate relay (mandatory)
 
-**Chat format:** Read and follow `{{path:skills}}/give-instructions/SKILL.md` (**Staged gate relay** A → B → C + **Response shape**). Do not dump the full runbook in one message when **B** is agent-runnable.
+**Chat format:** Read and follow `{{path:skills}}/instructions/SKILL.md` (**Staged gate relay** A → B → C + **Response shape**). Do not dump the full runbook in one message when **B** is agent-runnable.
 
 | Set | Executor |
 | --- | --- |
@@ -179,7 +181,7 @@ Emit a gate pause proactively when a stop condition applies, the next milestone 
 
 **First message at a gate:** **Situation** (title, place, purpose per **User-facing reports**) + **Your steps** = **A** only (or **C** only when **B** already ran and there is no **A**). **Agent (after you paste …):** run **B**, then send **C** or record `gate-results.md` / resume the plan.
 
-**After user-reported results for A:** run **B** in the same turn before replying; then either (1) send **give-instructions** with **C** only, (2) record the gate and continue **Implementation order**, or (3) stop if still blocked.
+**After user-reported results for A:** run **B** in the same turn before replying; then either (1) send **instructions** with **C** only, (2) record the gate and continue **Implementation order**, or (3) stop if still blocked.
 
 Delegate a read-only subagent to extract runbook commands when needed — classify them into A/B/C; operator commands go under **Your steps**, agent commands execute in **B**.
 
@@ -189,7 +191,7 @@ Group compatible gates into one session when the plan groups them. Do not ask th
 
 ## User actions
 
-When user input or action is required (approval, answer, env secret, scope choice, operator gate, or unblocking a `⏸ Blocked` task), give **give-instructions** using **Staged gate relay** — **Your steps** for the **current operator set only** (A or C), not agent set **B**: what to do, in order, with enough context to execute without opening the plan. Say explicitly that they may **reply in chat only** — they are not required to edit the plan or linked task files; you update those from their reply per **User-reported results**. Include a short **why** (one line) per step or for the request overall. Do not ask the user to mirror progress, **Agent approvals**, **Open questions**, or task **Status** in the plan. Do not substitute "see the plan", "update Implementation order", or "fill Agent approvals in the plan" for a chat answer. If the plan holds the only copy of a value the user must choose, summarize the options and your recommendation in chat; plan paths are optional reference only.
+When user input or action is required (approval, answer, env secret, scope choice, operator gate, or unblocking a `⏸ Blocked` task), give **instructions** using **Staged gate relay** — **Your steps** for the **current operator set only** (A or C), not agent set **B**: what to do, in order, with enough context to execute without opening the plan. Say explicitly that they may **reply in chat only** — they are not required to edit the plan or linked task files; you update those from their reply per **User-reported results**. Include a short **why** (one line) per step or for the request overall. Do not ask the user to mirror progress, **Agent approvals**, **Open questions**, or task **Status** in the plan. Do not substitute "see the plan", "update Implementation order", or "fill Agent approvals in the plan" for a chat answer. If the plan holds the only copy of a value the user must choose, summarize the options and your recommendation in chat; plan paths are optional reference only.
 
 Batch independent questions already known into one input round and group compatible manual milestones. Do safe independent work while awaiting required input only when the plan's sequential order and dependencies permit it; do not start parallel tasks without authorization. Never guess an answer or bypass required approval. Confirmed scope and approvals persist, including specific shared paths/actions; ask again only for scope expansion, unapproved shared changes or a genuinely unresolved decision. Run locally available checks yourself and own all bookkeeping.
 
@@ -213,7 +215,7 @@ Stop **only** when one of these is true:
 - User input required (including missing approvals per **Delegation**) and no safe independent work can proceed within sequential/dependency limits: paused per **After a task** step 1; a chat reply ends the stop once **User-reported results** is applied
 - Unresolvable blocker without user action
 - All plan tasks complete and the final review done
-- The user **explicitly** limited scope in the **same** message that invoked this skill (e.g. "only 8.3", "one task", "stop after phase 8 matrix"). Vague "continue the plan" or `/sequential-implementation` on a path is **not** a chunk limit.
+- The user **explicitly** limited scope in the **same** message that invoked this skill (e.g. "only 8.3", "one task", "stop after phase 8 matrix"). Vague "continue the plan" or `{{tool:skill-prefix}}sequential-implementation` on a path is **not** a chunk limit.
 - Platform or user abort of the run (then report where the plan stopped: name the last completed and next runnable tasks by **title**, optional id in brackets)
 
 **Not** stop conditions: completing one task; completing several tasks; a long diff; approaching a context limit (delegate the next task first, then stop if you must).
@@ -234,9 +236,9 @@ Stop **only** when one of these is true:
 - Delegating plan progress without **Plan path** and allowed plan-directory roots (e.g. ".local only", "mark 3.1 complete")
 - Spawning plan-progress bookkeeping in parallel with the next implementation task
 - Interpreting numeric task ids without opening the anchored **Task file**
-- Pausing on an operator gate with only a gate title, runbook path, or "attempt N" summary — without **give-instructions** **Your steps**, fenced commands, and paste-back plus **Agent (after …)** (**Operator gate relay**)
+- Pausing on an operator gate with only a gate title, runbook path, or "attempt N" summary — without **instructions** **Your steps**, fenced commands, and paste-back plus **Agent (after …)** (**Operator gate relay**)
 - Sending **A+B+C** in one **Your steps** list when **B** is agent-runnable (**Staged gate relay**)
-- Asking the user to run read-only gate verification that belongs in set **B** — without running **B** yourself first (**give-instructions**)
+- Asking the user to run read-only gate verification that belongs in set **B** — without running **B** yourself first (**instructions**)
 - Waiting for the user to ask for step-by-step instructions when **Operator gate relay** already applies
 
 ## Plan templates
@@ -260,7 +262,7 @@ For a single task, a `## Current task` block with `**ID:** T01 · **Status:** [ 
 
 > Run sequential implementation on `.local/feature-plan.md`
 
-> Continue /sequential-implementation of `.local/feature-plan.md`
+> Continue {{tool:skill-prefix}}sequential-implementation of `.local/feature-plan.md`
 
 > Implement this plan step by step: [pasted plan]
 

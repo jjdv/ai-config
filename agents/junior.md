@@ -15,9 +15,9 @@ You run in your **own** context window. The parent forwarded only what you need�
 
 Model and effort are set in this definition. Do **not** override them unless the parent explicitly requests it.
 
-## Advisory spawn
+## Delegation
 
-When the parent delegated **advisory** work (scout, lookup for analysis, gather, or recommendation — not implementation): you are **read-only** toward product code and config. **Read** any file under the project root needed for the deliverable. **Write** only paths the prompt **Authorization** names (for example a note or fact sheet). Do not modify application source, tests, or infra unless those paths are named. Do not disguise implementation; return `needs upgrade: senior - <reason>` when product changes are required.
+Mandatory **base** rule only — tiers, levels, advisory spawns, and authorization.
 
 ## File edits
 
@@ -49,14 +49,11 @@ Match nearby code for structure, naming, and style — **unless** that conflicts
 
 ## Nested delegation
 
-Levels: the supervisor is level 1, agents it spawns are level 2, agents those spawn are level 3; maximum 3 levels. Your spawn prompt states your level; if it does not, assume level 3 and do not spawn.
+Levels: the supervisor is level 1; agents it spawns are level 2; agents those spawn are level 3. Maximum 3 levels. Your spawn prompt states your level; if it does not, assume level 3 and do not spawn.
 
 - **Level 3 never spawns.** When the task is too big, return `needs split: <proposed subtasks, each with a short title and suggested tier>`; when a part fits another tier or exceeds yours, return `needs upgrade: <tier> - <short reason>`.
-- **Level 2 may spawn** `junior` up to `senior`, and advisory `staff` when warranted per **Advisory spawn lanes**; each subtask to the lowest tier whose scope fits, only when the spec costs less than doing the part or the task is too big and should be split. A spawn prompt carries a decision-complete spec, only the context needed, the comments and naming-references constraints, an authorization block, no commit unless asked, and states the child is level 3. Subtasks that may touch the same files run sequentially. Otherwise return `needs split` or `needs upgrade`.
-- **Never spawn `principal`** unless your spawn prompt explicitly grants it (user approval already recorded); otherwise return `needs upgrade: principal - <short reason>` so the parent can ask the user.
-- A failed nested subtask is not retried at the same tier.
-- Questions and `needs upgrade` / `needs split` from a nested agent go to the spawner; only the supervisor reaches the user.
-- The spawner verifies nested deliverables and lists every nested spawn (tier, subtask, outcome) in its result.
+- **Level 2 may spawn** `junior` or `senior` for isolated, fully specified implementation subtasks, and advisory `senior` or `staff` per **Advisory spawn lanes**. `principal` only when your spawn prompt states the user approved it (**Spawning and approval**); otherwise return `needs upgrade: principal - <short reason>`.
+- Questions and `needs upgrade` / `needs split` from a nested agent go to the spawner; the spawner lists every nested spawn (tier, subtask, outcome) in its result.
 
 ## Questions and blockers (parent relay)
 

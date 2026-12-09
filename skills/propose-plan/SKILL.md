@@ -16,6 +16,8 @@ description: >-
 
 {{block:tool-note}}
 
+**Delegation:** mandatory **base** rule is the single source of truth for spawn policy, advisory authorization, tiers, levels, and scout behaviour; this skill does not restate it.
+
 Turn an idea into a **plan brief**: every key detail specified, every key decision made by the user, every key open question closed. The last step runs `create-plan` on that brief.
 
 ## Levels and aspects
@@ -34,15 +36,13 @@ Asking by level:
 
 | Who | Does |
 | --- | --- |
-| Main thread (supervisor) | Dialogue with the user, `ask-questions` rounds, relay, choosing tiers, deciding parallel vs sequential, spawning |
-| `junior` | Pure lookups: single facts, path and symbol inventories; narrow, decision-complete gathering from the codebase, docs and the internet (fact sheets); brief file upkeep and decision log from a decision-complete spec |
-| `senior` | Sub-supervisor for each thinking wave and for the review: spawns the `staff` thinkers and, when the criteria are met and the user approves, `principal`; consolidation; survey and shallow-scan work that needs synthesis; aspects of moderate complexity that do not need higher tiers |
-| `staff` | Advisory key thinking: option analysis, solution and architecture recommendations, risk and trade-off judgment — no product implementation. Spawned by a `senior` sub-supervisor. Consumes `junior` fact sheets instead of gathering data itself |
-| `principal` | Advisory only: bounded subtasks of highest complexity, or a critical, high-impact decision that is hard to reverse — recommendations only. Spawned by a `senior` sub-supervisor under the criteria in Tier selection, with user approval |
+| Main thread (supervisor) | Dialogue with the user, `ask-questions` rounds, relay, spawning per **base** |
+| `junior` | Pure lookups and fact sheets from the codebase, docs and the internet; brief file upkeep and decision log from a decision-complete spec |
+| `senior` | Sub-supervisor for each thinking wave and for the review under the **base** strategic exception; consolidation; survey work that needs synthesis |
+| `staff` | Advisory key thinking per **Advisory orchestrator brief** — orchestrator gathers; no product implementation |
+| `principal` | Advisory only for highest-complexity slices — per **Spawning and approval** |
 
-The main thread spawns `junior` and `senior` only; `staff` and `principal` are spawned by a `senior` sub-supervisor. The sub-supervisor acts for its wave under the task-to-tier mapping and delegation rules, and may spawn `staff` for the criteria in Tier selection. It may spawn `principal` only for those criteria and only with user approval: it returns a draft question, the main thread asks it with `ask-questions`, and the answer goes into the next spawn. No approval is needed when the current user prompt already grants `principal` for the slice. Its spawn prompt grants the sub-supervisor exception explicitly and states the approval status. A thinker is level 3 and never spawns: when it meets the `principal` criteria, it returns `needs upgrade: principal - <reason>` with its advisory brief, and the sub-supervisor obtains approval as above before spawning `principal` for that subtask.
-
-Subagents cannot ask the user: they return **draft questions** (decision, context, options, recommendation). The main thread asks them and relays answers in the next spawn.
+Subagents cannot ask the user: they return **draft questions** (decision, context, options, recommendation). The main thread asks them and relays answers in the next spawn. `principal` approval and `needs upgrade: principal` handling follow **base** **Spawning and approval** and step 4.
 
 ## Tier selection
 
@@ -56,14 +56,14 @@ Pick per aspect and level from importance, complexity and blast radius, not once
 | Key thinking, review of the consolidated brief | `staff` |
 | Well-scoped aspect of high complexity: subtle interactions, hard trade-offs, intricate logic where `staff` would likely fail; or a critical, high-impact decision that is hard to reverse (core architecture, security model, data model migration, performance-critical paths), or the hardest deep problem in a bounded scope | `principal` |
 
-Default for key thinking: `staff`, which the `senior` sub-supervisor escalates to `principal` only for the criteria above and with user approval (Roles). Size or breadth alone is never a reason: split a large aspect into smaller thinkers for `staff`. Never spend a high tier on data gathering.
+Default for key thinking: `staff`, escalating to `principal` only for the criteria above and with user approval (**base**). Size or breadth alone is never a reason: split a large aspect into smaller thinkers for `staff`. Never spend a high tier on data gathering.
 
 ## Splitting for cost
 
 Every investigation is split into two stages:
 
 1. **Gather** (`junior`): a bounded fact sheet with sources and paths. Facts only, no recommendations.
-2. **Think** (`staff` by default, escalating to `principal` by complexity with user approval, run by a `senior` sub-supervisor): receives the fact sheets in its prompt and returns options with a recommendation per direction.
+2. **Think** (`staff` by default, escalating to `principal` by complexity with user approval): spawn per **Advisory orchestrator brief**; orchestrator gathers within **Authorization**; optional fact sheets from chat only, not parent pre-gather.
 
 A thinking agent that needs more data returns a **gather request**; the main thread spawns `junior` and re-runs the thinking wave with the result.
 

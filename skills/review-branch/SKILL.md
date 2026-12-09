@@ -17,9 +17,11 @@ invocation: explicit
 
 {{block:tool-note}}
 
+**Delegation:** mandatory **base** rule is the single source of truth for spawn policy, advisory authorization, tiers, levels, and scout behaviour; this skill does not restate it.
+
 Structured, **read-only** review of a git branch before merge. Produce a report the user can act on; do not implement fixes unless they ask separately.
 
-**Delegated execution (mandatory):** the whole review runs as delegated work per the base rule. Phase 0 triage and Phase 2 synthesis each run in one `senior` agent (the orchestrator); Phase 1 domain lanes run as `senior` execution agents with a decision-complete spec, each returning candidate findings. The main thread only gates the invocation, asks the user and relays the single report.
+Phase 0 triage and Phase 2 synthesis each run in one `senior` agent (the orchestrator); Phase 1 domain lanes run as `senior` execution agents with a decision-complete spec, each returning candidate findings. The main thread only gates the invocation, asks the user and relays the single report.
 
 ## Invocation
 

@@ -11,7 +11,9 @@ description: >-
 
 {{block:tool-note}}
 
-**Delegated execution (mandatory).** The main thread only gates the check, asks the user and relays results. Routing, browser checks and the playwright brief run as delegated work per the base rule: a `senior` agent executes the steps and spawns the playwright agent with the scenario packet below.
+**Delegation:** mandatory **base** rule is the single source of truth for spawn policy, advisory authorization, tiers, levels, and scout behaviour; this skill does not restate it.
+
+The main thread only gates the check, asks the user and relays results. A `senior` agent executes routing, browser checks, and the playwright brief with the scenario packet below.
 
 ## Goal
 

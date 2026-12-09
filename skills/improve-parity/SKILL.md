@@ -13,7 +13,9 @@ description: >-
 
 {{block:tool-note}}
 
-Tool-heavy steps (browser compare, shell, edits) run as delegated execution per the base rule (Harness skill workflows); the main thread only gates, asks the user and relays.
+**Delegation:** mandatory **base** rule is the single source of truth for spawn policy, advisory authorization, tiers, levels, and scout behaviour; this skill does not restate it.
+
+Tool-heavy steps (browser compare, shell, edits) run as delegated execution per **Harness skill workflows** in **base**; the main thread only gates, asks the user and relays.
 
 Repeatable **CSS-first, then visual** compare → fix loop between an **implemented page** (local dev) and a **reference page** (production URL and/or reference repo source).
 
@@ -509,7 +511,7 @@ One coherent chunk per spawn (~15min). **Do not bundle multiple full invocations
 | B2 Visual fix | `{{agent:senior}}` |
 | Structural report synthesis | supervisor or `senior` read-only |
 
-`playwright` is a special agent, not a tier. Spawn prompts follow base Delegation step 5: the agent's level, the comments constraint, the naming-references constraint and an authorization block, plus a decision-complete spec for the step.
+`playwright` is a special agent, not a tier. Spawn prompts per **base** plus a decision-complete spec for the step.
 
 Supervisor relays **product choices** (approved divergence, plan extension) to the user — agents propose, user accepts; each choice is named by its title with the ID in brackets and worded per the **ask-questions** skill.
 

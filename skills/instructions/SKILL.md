@@ -1,14 +1,14 @@
 ---
-name: give-instructions
+name: instructions
 description: >-
   Give clear numbered steps for actions only the human should take (terminal
   commands, UI, approvals, pasting output back) when a gate blocks the agent.
   Use staged relay: operator set A first, then the agent runs set B, then
-  operator set C adapted from B. Also when the user invokes /give-instructions
+  operator set C adapted from B. Also when the user invokes {{tool:skill-prefix}}instructions
   or attaches this skill.
 ---
 
-# Give instructions
+# Instructions
 
 At **gate situations**, split work into three **sets** (names are logical, not runbook labels):
 
@@ -34,9 +34,9 @@ Before the **first** **Your steps** at a gate, the supervisor (or delegate) comp
 **Staged flow (default):**
 
 1. Classify runbook / gate steps with the **Classification test** (A, B, C).
-2. Send **give-instructions** with **Situation** + **Your steps** = **A only** (plus paste-back for A). End with **Agent (after you paste …):** stating you will run **B**, then return with **C** if still needed (or record gate / resume the plan).
+2. Send **instructions** with **Situation** + **Your steps** = **A only** (plus paste-back for A). End with **Agent (after you paste …):** stating you will run **B**, then return with **C** if still needed (or record gate / resume the plan).
 3. On user reply (**User-reported results**): run **B** (preflight, read-only scripts, diffs, local tests that need no unlock — or delegate extraction). Do not ask the user to re-run what B just proved.
-4. If operator work remains, send a **new** **give-instructions** message: **Situation** includes B outcomes; **Your steps** = **C** only (adapted). Repeat A→B→C until the gate is satisfied or you hit a stop condition.
+4. If operator work remains, send a **new** **instructions** message: **Situation** includes B outcomes; **Your steps** = **C** only (adapted). Repeat A→B→C until the gate is satisfied or you hit a stop condition.
 
 **Gated operator work** (secrets, prod SSH, `git rm vault.yml`, browser on prod, approvals) stays in **A** or **C** only — the agent must not run it unless the user explicitly asks after reading the steps.
 
@@ -46,7 +46,7 @@ Before the **first** **Your steps** at a gate, the supervisor (or delegate) comp
 
 When the user already pasted output that **B** would reproduce, still reconcile with a fresh **B** run when cheap before writing **C**.
 
-Then write **give-instructions**:
+Then write **instructions**:
 
 - **Situation** — gate context plus **B** results (pass/fail, counts, missing ids, exit codes) when B has run.
 - **Your steps** — **current operator set only** (**A** or **C**): actions that fail the **Classification test**. Name **specific** gaps from B, not generic “fix store.”

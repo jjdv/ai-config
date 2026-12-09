@@ -4,7 +4,7 @@ Canonical rules, skills and agents contain placeholders only where the text must
 
 ## Grammar
 
-- Form: `{{kind:name}}`. `kind` is one of `agent`, `model`, `effort`, `tool`, `path`, `block`; `name` is kebab-case. Kind `tool` carries the capability vocabulary below.
+- Form: `{{kind:name}}`. `kind` is one of `agent`, `model`, `effort`, `tool`, `path`, `block`, `judgement`; `name` is kebab-case, except for kind `judgement`, whose name is `model:<tier>` or `effort:<tier>`. Kind `tool` carries the capability vocabulary below.
 - `\{{` writes a literal `{{`. No block tags, no nesting, no conditionals.
 - The key in `placeholders.json` is the text inside the braces (for example `agent:senior`).
 - Every placeholder used by a canonical item needs an entry in the map. This file and its siblings in `skills/update-harness/references/` are installed verbatim and are exempt from the placeholder lints (`formats.md` § 1). An unmapped placeholder stops the run (protocol in `adaptation.md`).
@@ -14,14 +14,15 @@ Canonical rules, skills and agents contain placeholders only where the text must
 | Placeholder | Meaning: what the value must be | Allowed in |
 | --- | --- | --- |
 | `{{agent:<name>}}`, one per agent in `agents/` | Argument text that selects that agent inside a spawn call, including a model argument when the tool requires one at the call site | spawn-call examples and delegation instructions only; prose names the agent in plain text |
-| `{{model:<name>}}`, one per agent that sets it (required for tier agents) | The tool's model identifier for that agent | `model:` frontmatter of `agents/*.md` only |
-| `{{effort:<name>}}`, one per agent that sets it (required for tier agents) | The tool's effort value for that agent; empty string means omit the line | `effort:` frontmatter of `agents/*.md` only |
+| `{{model:<name>}}`, one per tier agent that pins its own model (`junior`, `senior`); the helpers `staff` and `principal` use `senior`'s entry | The tool's model identifier for that agent | `model:` frontmatter of `agents/*.md` only |
+| `{{effort:<name>}}`, one per tier agent that pins its own effort (`junior`, `senior`); the helpers `staff` and `principal` use `senior`'s entry | The tool's effort value for that agent; empty string means omit the line | `effort:` frontmatter of `agents/*.md` only |
 | `{{tool:<capability>}}` | the capability table below | skills, rules, agents; only where the exact tool key must appear |
 | `{{path:agents}}`, `{{path:skills}}` | Installed directories of the tool for agents and skills (`null` for a kind without a `dir` mechanism); values never end in a slash, call sites add the separator | skills, agents |
 | `{{path:browser-tmp}}` | Subdirectory name under `.tmp/` for output of the tool's browser tooling | rules, skills |
 | `{{block:tool-note}}` | Block contract below | skills that carry a tool note under the title |
 | `{{block:tool-mapping}}` | Block contract below | the rule that holds the tool-mapping table |
 | `{{block:spawn-rule}}` | Block contract below | the base rule (**Spawn policy**) and delegation skills that spawn agents |
+| `{{judgement:model:<tier>}}` and `{{judgement:effort:<tier>}}`, `<tier>` is `staff` or `principal` | The judgement model and effort of that tier's supervisor runtime: the value of the `judgement:model:<tier>` or `judgement:effort:<tier>` map entry (`formats.md` § 2) | `supervisor-runtime:*` map values only, never a canonical item |
 
 ### Capability vocabulary (`tool:<capability>`, closed set)
 
@@ -56,7 +57,7 @@ A `block:*` value is multi-line text the adapting agent authors from the tool's 
 
 - `block:tool-note`: one paragraph placed under a skill title. It maps the generic terms the skill uses (spawn a subagent, ask the user, browser, skills location) to the tool's own names, and says how the tool selects a model when spawning.
 - `block:tool-mapping`: a table `| Term in this rule | <tool> |` with one row per term the rest of the rule text uses (subagent spawn, subagent (any tier), ask the user, context tools, harness sync, skill location, and any other term the rule defines), each cell the tool-native equivalent; the context-tools row lists the tool keys of the capabilities read, search, write, edit, delete, shell, browser, taken from the `tool:*` entries of `placeholders.json`. A term with no equivalent is not filled with a fallback: the cell states that the tool has no equivalent and the report names the term. A row must not contradict the rule's own sections; omit rows for terms the rule does not use.
-- `block:spawn-rule`: how to treat the model when spawning an agent in this tool: whether the agent definition pins the model (do not pass one) or the call must carry it, which model variants are never allowed, and what to do when a requested model is not permitted (stop and report). Includes chat-override policy from `profile.md` when the tool has one. Rendered in the base rule; delegation skills point at **Spawn policy** instead of repeating this block.
+- `block:spawn-rule`: how to treat the model when spawning an agent in this tool: whether the agent definition pins the model (do not pass one) or the call must carry it, which model variants are never allowed, and what to do when a requested model is not permitted (stop and report). The judgement spawn of a helper agent (`staff`, `principal`) is the exception: it carries the tool's judgement model and optional effort (`judgement:*` entries, `advisory-orchestrator.md`), never the helper's own. Includes chat-override policy from `profile.md` when the tool has one. Rendered in the base rule; delegation skills point at **Spawn policy** instead of repeating this block.
 
 ### Degradation
 
@@ -69,6 +70,6 @@ A `block:*` value is multi-line text the adapting agent authors from the tool's 
 
 - Use a placeholder only when the text must change per tool. Plain agent names (`senior`) stay plain in prose, and capabilities stay plain wording unless the exact key must appear (capability vocabulary above).
 - Third-party products (for example a browser automation product, a design tool) may be named; their tool keys and ids may not.
-- `{{model:*}}` and `{{effort:*}}` never appear outside agent frontmatter.
+- `{{model:*}}` and `{{effort:*}}` never appear outside agent frontmatter; `{{judgement:*}}` never appears in a canonical item.
 - Adaptation note: a line starting `> **Adapt for tool:** <instruction>` tells the adapting agent what to render at that spot (rules come from `profile.md`). The agent applies it and drops the line. Notes name no tool and no model.
 - Do not add placeholder kinds, capabilities or names without a maintainer decision (see the repo's maintainer guide), and update this table in the same change.

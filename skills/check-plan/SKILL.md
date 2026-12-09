@@ -14,6 +14,8 @@ description: >-
 
 {{block:tool-note}}
 
+**Delegation:** mandatory **base** rule is the single source of truth for spawn policy, advisory authorization, tiers, levels, and scout behaviour; this skill does not restate it.
+
 Answer: **Is this plan file a single entry point for `sequential-implementation` in a fresh chat?**
 
 **Read-only.** Never edit the plan, task files or notes. Fixes belong to **`create-plan`**.
