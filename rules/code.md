@@ -26,6 +26,14 @@ always: false
 - Prefer **small, named functions** (and components/modules where applicable) with a single clear responsibility.
 - Prefer **fewer branching levels** via early returns or small extracted helpers rather than sprawling nested `if`s when it clarifies intent.
 
+## Size limits
+
+- Keep source files at **200 lines or fewer**. Split a larger file into sibling modules by cohesive responsibility, not by arbitrary chunks.
+- Where the project has a linter, enforce the file limit with `max-lines` (200), exempting only **data fixtures** (large generated or tabular test data). If the project's lint config already sets a limit, defer to it.
+- Keep functions at **40 lines or fewer**. This is a convention checked on demand with a temporary linter run (for example eslint `max-lines-per-function` passed on the command line, not in committed config), unless the project enforces it permanently.
+- Test `describe` and `test` callbacks follow the same function limit: extract named helpers or registration functions.
+- Do not raise a limit or add exemptions to make code pass, other than data fixtures.
+
 ## Principles
 
 - **Clean Code** and **SOLID:** meaningful names, short units, low coupling, clear boundaries; one reason to change per unit; depend on interfaces/types, not hidden globals.
