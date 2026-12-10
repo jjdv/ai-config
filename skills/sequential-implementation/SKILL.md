@@ -101,7 +101,7 @@ Do not update the plan; the supervisor does (including from user-reported result
 The user already approved this task. You may read and write only under these roots without asking for per-file permission. Do not edit outside them. Do not commit unless asked.
 ```
 
-When the recorded **Agent** is `junior` or `senior`, run the task with `{{tool:spawn-agent}}` using that Agent. When the recorded **Agent** is `staff` or `principal`, the supervisor spawns that tier **directly** (level 2) with **Advisory spawn authorization**: general issue description only (**Advisory orchestrator brief**); include recorded **Agent approvals** for `principal` when required. When the plan has § **Autonomy & authorization**, use that plan's **Authorization** block instead of the generic one. Follow **Spawn policy** in the mandatory **base** rule.
+When the recorded **Agent** is `junior`, `standard`, or `senior`, run the task with `{{tool:spawn-agent}}` using that Agent. When the recorded **Agent** is `staff` or `principal`, the supervisor spawns that tier **directly** (level 2) with **Advisory spawn authorization**: general issue description only (**Advisory orchestrator brief**); include recorded **Agent approvals** for `principal` when required. When the plan has § **Autonomy & authorization**, use that plan's **Authorization** block instead of the generic one. Follow **Spawn policy** in the mandatory **base** rule.
 
 Task Agents run as level 2 (this supervisor is level 1): per **Delegation** they may spawn subtasks, or return `needs split` / `needs upgrade`.
 
@@ -140,7 +140,7 @@ Progress lives in the plan file (file mode) or in the plan text maintained in re
 
 **Never** start the next delegation before the plan is updated.
 
-**Plan progress (supervisor).** Prefer updating the plan in the supervisor thread when the harness allows. If you delegate bookkeeping to `junior`, use the **Plan progress prompt** below — not a one-line "mark \<id\> complete" or ".local only".
+**Plan progress (supervisor).** Prefer updating the plan in the supervisor thread when the harness allows. If you delegate bookkeeping to `standard`, use the **Plan progress prompt** below — not a one-line "mark \<id\> complete" or ".local only".
 
 ```markdown
 Plan path: /absolute/path/to/plan.md

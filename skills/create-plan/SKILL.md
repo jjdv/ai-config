@@ -24,7 +24,7 @@ Produce and maintain plans structured for **`sequential-implementation`**. A tas
 
 Main thread is a supervisor; plan authoring is delegated:
 
-1. **Scouts:** `{{tool:spawn-agent}}` at the lowest tier per the task-to-tier mapping (`{{agent:junior}}` for narrow scouting), split by area (code, docs, conventions, external sources). Scouts are read-only for the repo; their only write is their own notes file under `.local/<slug>/notes/`, named in the authorization block of the spawn prompt.
+1. **Scouts:** `{{tool:spawn-agent}}` at the lowest tier per the task-to-tier mapping (`{{agent:junior}}` for narrow scouting; `{{agent:standard}}` when synthesis is required), split by area (code, docs, conventions, external sources). Scouts are read-only for the repo; their only write is their own notes file under `.local/<slug>/notes/`, named in the authorization block of the spawn prompt.
 2. **Author:** `{{tool:spawn-agent}}({{agent:senior}})` writes the plan, passing this skill's text, `check-plan`'s SKILL.md path, project root, scope, the brief path (when present) and the note paths. The author acts as sub-supervisor under the **base** strategic exception (scouting and authoring subtasks). Advisory spawns use **Advisory spawn authorization** and **Advisory orchestrator brief**; `principal` only with user approval (see **Agent approvals**).
 3. **Questions:** a subagent cannot ask the user. It returns questions and proposed `principal` Agents; the supervisor batches them into as few `{{tool:ask-user}}` rounds as possible (see **User-facing wording**), then re-spawns the author with the answers.
 4. **Audit:** the supervisor runs the `check-plan` audit after the author returns (Workflow step 7).
@@ -36,7 +36,7 @@ Task execution later uses each task's **Agent**.
 - **Reports and questions:** name tasks, decisions, **gates**, sections and findings by title or short plain-language description; id or gate code in brackets only when titles need disambiguation (e.g. `Cache invalidation [D2]`, `OVH-G1 lock test [UG3]`), **never by id or code alone**. Question wording follows the `ask-questions` skill.
 - **Operator gates:** each gate has a **human title**, **place in the flow** (phase/milestone), **purpose**, **runbook or script**, **record in** (`gate-results` section), and **unblocks** (agent milestones named by title). Group gates that the operator runs in one session into **one gate row** (one harness, one relocation day) — do not scatter many ⏸ rows for the same milestone.
 - **When the user must act:** **Operator handoff**, **Operator gates**, and runbook text must be paste-ready for the executor: classify steps into operator sets **A** / **C** vs agent set **B** (see **instructions** **Staged gate relay**). Runbooks supply fenced commands for operator steps; label or order steps so the executor knows what is **B** (read-only verify, diffs — no secrets). At execution time the supervisor sends **A** first, runs **B** after user reply, then **C** adapted from **B** — **instructions** shape. State that the user may **reply in chat only**; the executor updates the plan and `gate-results.md`. The user is never required to edit plan or task files or to mirror **Implementation order**, **Agent approvals**, **Open questions**, or task **Status**.
-- **Authoring:** batch open product or policy choices into one `{{tool:ask-user}}` round when possible; do not structure the plan so the user must confirm each phase or approve `junior`/`senior` work task by task.
+- **Authoring:** batch open product or policy choices into one `{{tool:ask-user}}` round when possible; do not structure the plan so the user must confirm each phase or approve `junior`/`standard`/`senior` work task by task.
 
 **Migration planning** (website/page-group migration, "plan a migration of these pages"): read `references/migration-workflow.md` and follow it; it authors through this skill. Do not load it for other plans.
 
@@ -81,7 +81,7 @@ Minimize how often execution pauses for the user and how much they do outside th
 
 | Lever | Use |
 | --- | --- |
-| **Decisions + brief** | Resolve cross-task choices at authoring (scouts, brief, **Decisions**); split so `senior`/`junior` agents run without per-task approval. |
+| **Decisions + brief** | Resolve cross-task choices at authoring (scouts, brief, **Decisions**); split so `junior`/`standard`/`senior` agents run without per-task approval. |
 | **Autonomy & authorization** | When multi-session work justifies it, pre-approve safe ops (dev server, read-only prod compare, plan-scoped edits) so routine environment use does not pause the run. |
 | **Operator handoff** | Explicit user steps only for rare milestones: deploy, prod credentials, irreversible external effects, only when authority, access or an unresolved product/policy decision prevents executor action; group compatible milestones and keep **agent set B** (read-only verify, diffs, local scripts without secrets) with the executor — not in the operator checklist. Each gate runbook: fenced commands for **A**/**C**; optional **Agent verification (B)** section listing what the executor runs after operator **A**. So `sequential-implementation` can relay **A → B → C** per **instructions** without the user opening files. |
 | **Open questions** | Few rows; **Blocks** only tasks that truly cannot proceed; resolve at authoring when scouts or the brief can settle them. |
@@ -111,7 +111,7 @@ Add when the plan needs autonomous multi-session execution or domain-vs-global b
 | **User intent** | Autonomous within domain scope; escalate only per rules below |
 | **Pre-approved operations** | Dev server, Playwright/parity scripts, prod compare (read-only), plan-scoped edits, plan-authorized CMS import, etc. |
 | **Auto-decisions** | When the supervisor/subagent proceeds without user (clear majority target, S/M gap fixes in domain scope) |
-| **User escalation required** | Non-obvious product/policy choices, ties with global impact, unapproved global/shared changes or scope expansion (honor specific paths/actions already approved in **Scope boundary**), Tier D last resort, commit/deploy/credentials unless pre-approved here; `principal` only per **Agent approvals** — not routine `junior`/`senior` work or per-phase check-ins |
+| **User escalation required** | Non-obvious product/policy choices, ties with global impact, unapproved global/shared changes or scope expansion (honor specific paths/actions already approved in **Scope boundary**), Tier D last resort, commit/deploy/credentials unless pre-approved here; `principal` only per **Agent approvals** — not routine `junior`/`standard`/`senior` work or per-phase check-ins |
 | **Delegation template** | **Authorization** block copied into every task prompt: project root, allowed operations, unapproved shared changes and scope expansion, "do not update the plan", escalation pointer |
 
 Overrides **External environment boundary** for operations pre-approved here (e.g. a plan-authorized CMS import).
@@ -173,7 +173,7 @@ Triggered when `sequential-implementation` reports a plan issue (task ID, what f
 - Does not assign `principal` without recorded user approval.
 - Appends a **Change log** entry: date, task IDs, what changed, why.
 
-A change beyond these limits (goal or scope change, reversing an approved decision, an unapproved `principal` assignment, rewriting completed work) needs user approval via `{{tool:ask-user}}` before the plan is edited; the agent returns it as a question. Upgrades within `junior` and `senior` need no extra user approval: select the lowest fitting tier and update the recorded **Agent** before execution. Existing recorded `principal` approval persists when it covers the assignment.
+A change beyond these limits (goal or scope change, reversing an approved decision, an unapproved `principal` assignment, rewriting completed work) needs user approval via `{{tool:ask-user}}` before the plan is edited; the agent returns it as a question. Upgrades within `junior` through `senior` need no extra user approval: select the lowest fitting tier and update the recorded **Agent** before execution. Existing recorded `principal` approval persists when it covers the assignment.
 
 The replan agent fixes **every** finding in one pass: it works through the whole Findings table, never stops after the first fix, and reports any finding it could not fix with the reason (a finding that needs user approval is returned as a question). After editing, the agent reports what changed, finding by finding, and returns. It does not run the `check-plan` audit, spawn any auditor, or wait for a verdict. The supervisor runs the audit (Workflow step 7) in the foreground so `sequential-implementation` can resume on `READY`.
 
@@ -231,7 +231,7 @@ Follow the **`documentation`** skill. Link tasks from the plan as `[1.1.md](<slu
 
 **Scout tasks.** When later work depends on discovery (inventory, gap analysis, API survey), add a report-only scout task (lowest tier per the task-to-tier mapping) whose `Notes out` is a file under `notes/`, and have the later tasks list it in `Notes in`. Place the scout earlier in **Implementation order**. A scout task never also implements. Discovery done while authoring goes to `notes/` too, and tasks reference it in `Notes in`.
 
-**Agents.** Each implementation task has an **Agent** in the **Phases** table: the lowest tier from `junior` to `senior` whose scope fits, per the task-to-tier mapping in **base**; no user approval needed. Use `staff` or `principal` only for tasks whose sole deliverable is a recommendation or analysis (not product changes); **`sequential-implementation`** spawns that tier **directly** with **Advisory spawn authorization**. If a task needs advisory depth beyond `senior` after splitting, honor applicable recorded approval for `principal`; otherwise ask the user with `{{tool:ask-user}}` (see **User-facing wording**): propose `principal` with a brief justification that cites one criterion from the task-to-tier mapping. Size or breadth is never a justification; split further instead. Once agreed, write the Agent into the task row **and** a row in `## Agent approvals`. If the user declines, keep `senior` (or lower) and split further.
+**Agents.** Each implementation task has an **Agent** in the **Phases** table: the lowest tier from `junior` through `senior` whose scope fits, per the task-to-tier mapping in **base**; no user approval needed. Use `staff` or `principal` only for tasks whose sole deliverable is a recommendation or analysis (not product changes); **`sequential-implementation`** spawns that tier **directly** with **Advisory spawn authorization**. If a task needs advisory depth beyond `senior` after splitting, honor applicable recorded approval for `principal`; otherwise ask the user with `{{tool:ask-user}}` (see **User-facing wording**): propose `principal` with a brief justification that cites one criterion from the task-to-tier mapping. Size or breadth is never a justification; split further instead. Once agreed, write the Agent into the task row **and** a row in `## Agent approvals`. If the user declines, keep `standard` or `senior` (or lower) and split further.
 
 ## Required plan structure
 
@@ -479,7 +479,7 @@ Omit a References line that has no entries. The `Decisions` line holds only comm
 - Write tasks whose acceptance requires another open task — reorder or split.
 - Require the user to edit plan or task files during execution, or to mirror **Implementation order** / task **Status** manually.
 - Scatter micro-approvals across tasks when one **Decisions** row or one batched authoring question suffices.
-- Add per-phase confirm tasks or optional approval rows for `junior`/`senior` work.
+- Add per-phase confirm tasks or optional approval rows for `junior`/`standard`/`senior` work.
 - Structure **Fresh chat handoff** or tasks so execution must pause after each phase unless § **User escalation required** applies.
 - Author operator runbooks as narrative-only without numbered, copy-paste command blocks (**Operator runbook steps** [F10]).
 - Load **Open questions** with non-blocking items; use `notes/` or **Decisions** instead.

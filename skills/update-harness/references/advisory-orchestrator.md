@@ -1,6 +1,6 @@
 # Advisory tier orchestration
 
-Unified `staff` and `principal` agents are **helpers** (orchestrators): they run on the `senior` agent's model and effort (canonical frontmatter `{{model:senior}}` / `{{effort:senior}}`), gather context within the spawn **Authorization**, then perform **exactly one tier-judgement step** per advisory slice. That step runs inside the agent's `## Supervisor runtime` section (tool-local body, not in the canonical agent). Invoking tier judgement inside the orchestrator does **not** count toward the three-level spawn cap in the base rule (**Advisory judgement depth exception**).
+Unified `staff` and `principal` agents are **helpers** (orchestrators): they run on the `standard` agent's model and effort (canonical frontmatter `{{model:standard}}` / `{{effort:standard}}`), gather context within the spawn **Authorization**, then perform **exactly one tier-judgement step** per advisory slice. That step runs inside the agent's `## Supervisor runtime` section (tool-local body, not in the canonical agent). Invoking tier judgement inside the orchestrator does **not** count toward the three-level spawn cap in the base rule (**Advisory judgement depth exception**).
 
 Parents pass an **advisory brief** and **Authorization**; they do **not** pre-gather product evidence whose primary deliverable is input to an imminent `staff` or `principal` spawn — the orchestrator owns gathering before judgement.
 
@@ -18,7 +18,7 @@ Record these in `placeholders.json` (names are stable across tools; values are t
 | `supervisor-runtime:staff` | Markdown body only (no heading): inserted under `## Supervisor runtime` in the rendered `staff` agent per `profile.md` § Rendering rules |
 | `supervisor-runtime:principal` | Same for `principal` |
 
-The helper's `model` and `effort` frontmatter mirror `senior` and pin the **gather** runtime only; tier judgement runs on the model and effort the tool's harness configuration sets in `judgement:model:<tier>` / `judgement:effort:<tier>`. The map therefore needs no `model:staff`, `model:principal`, `effort:staff` or `effort:principal` entries.
+The helper's `model` and `effort` frontmatter mirror `standard` and pin the **gather** runtime only; tier judgement runs on the model and effort the tool's harness configuration sets in `judgement:model:<tier>` / `judgement:effort:<tier>`. The map therefore needs no `model:staff`, `model:principal`, `effort:staff` or `effort:principal` entries.
 
 A body states the judgement model and effort only as `{{judgement:model:<tier>}}` and `{{judgement:effort:<tier>}}` tokens, never as literal values; render resolves them from the `judgement:*` entries (`formats.md` § 2).
 

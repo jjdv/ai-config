@@ -499,10 +499,10 @@ One coherent chunk per spawn (~15min). **Do not bundle multiple full invocations
 
 | Step | Subagent |
 | --- | --- |
-| A1 CSS compare + inconsistency cross-check | `{{agent:playwright}}` or `{{agent:senior}}` |
-| A2 CSS fix | `{{agent:senior}}` |
+| A1 CSS compare + inconsistency cross-check | `{{agent:playwright}}` or `{{agent:standard}}` |
+| A2 CSS fix | `{{agent:standard}}` |
 | B1 Visual compare | `{{agent:playwright}}` (prefer headless script) |
-| B2 Visual fix | `{{agent:senior}}` |
+| B2 Visual fix | `{{agent:standard}}` |
 | Structural report synthesis | supervisor or `senior` read-only |
 
 `playwright` is a special agent, not a tier. Spawn prompts per **base** plus a decision-complete spec for the step.

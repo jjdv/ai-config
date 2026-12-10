@@ -33,7 +33,7 @@ Inventory source → target mapping and candidate architecture **before** propos
 
 **1.2 Conventions.** With `project-best-practices`, read its `SKILL.md`, then the project's own placement, structure and migration references (`.agents/skills/project-best-practices/references/<topic>.md`, or the router) when they exist. Also check the project's block inventory and domain foundation docs when present, and existing `.local/` plans for the domain.
 
-**1.3 Source investigation.** Survey for the scoped routes: route manifest, page templates, MDX/component sequences; reusable patterns vs one-off sections; CMS shapes, images/assets, redirects; production vs source-repo inconsistencies (flag for parity policy). When scope spans **>3 routes** or multiple source files, spawn one `{{tool:spawn-agent}}({{agent:junior}})` read-only scout (`{{agent:senior}}` when synthesis is needed) — **one** investigation spawn per domain slug.
+**1.3 Source investigation.** Survey for the scoped routes: route manifest, page templates, MDX/component sequences; reusable patterns vs one-off sections; CMS shapes, images/assets, redirects; production vs source-repo inconsistencies (flag for parity policy). When scope spans **>3 routes** or multiple source files, spawn one `{{tool:spawn-agent}}({{agent:junior}})` read-only scout (`{{agent:standard}}` when synthesis is needed) — **one** investigation spawn per domain slug.
 
 **1.4 Architecture dimensions.** Per route group, decide **candidates** (Phase 2 proposes):
 

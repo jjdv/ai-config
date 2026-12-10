@@ -48,7 +48,7 @@ Tier selection, gather/think splitting, parallelism and spawning follow **base**
 
 1. Spawn `junior` scouts in parallel, one per area, returning a fact sheet: what it does, boundaries, components, data, interfaces, flows, tests, with `file:line` paths. Facts only, no judgment.
 2. A failed or thin sheet is re-gathered, not guessed.
-3. Spawn one `senior` to merge the sheets into a single as-built picture. No assessment starts before it exists.
+3. Spawn one `standard` to merge the sheets into a single as-built picture. No assessment starts before it exists.
 
 ### 3. Aspect decomposition
 

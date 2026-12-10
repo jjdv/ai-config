@@ -9,7 +9,7 @@ description: ALWAYS use when browser debugging is needed. Route lightweight chec
 
 **Delegation:** mandatory **base** rule is the single source of truth for spawn policy, advisory authorization, tiers, levels, and scout behaviour; this skill does not restate it.
 
-The main thread only gates the check, asks the user and relays results. A `senior` agent executes routing, browser checks, and the playwright brief with the scenario packet below.
+The main thread only gates the check, asks the user and relays results. A `standard` agent executes routing, browser checks, and the playwright brief with the scenario packet below.
 
 ## Goal
 

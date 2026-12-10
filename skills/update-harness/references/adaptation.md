@@ -33,7 +33,7 @@ An agent may use a throwaway helper in a scratch directory (never in the repo) t
 
 - Fresh install: values come from the map (`model:<name>`, `effort:<name>`; empty effort means omit the line).
 - Re-adaptation of an installed agent: the installed `model` and `effort` values are kept unless that map entry changed (`M!=M0`). An installed value that differs from the map is a local override: report it, do not treat it as drift.
-- Reverse adaptation: `model:` and `effort:` lines always return to the placeholders the canonical item uses (`{{model:<name>}}` and `{{effort:<name>}}`; for `staff` and `principal` those of `senior`), whatever the installed value. A model change is a local edit; it never reaches the repo.
+- Reverse adaptation: `model:` and `effort:` lines always return to the placeholders the canonical item uses (`{{model:<name>}}` and `{{effort:<name>}}`; for `staff` and `principal` those of `standard`), whatever the installed value. A model change is a local edit; it never reaches the repo.
 
 ## 4. Reverse adaptation and merges (tool to repo)
 

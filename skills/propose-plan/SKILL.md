@@ -29,7 +29,8 @@ Asking by level:
 | --- | --- |
 | Main thread (supervisor) | Dialogue with the user, `ask-questions` rounds, relay, spawning per **base** |
 | `junior` | Pure lookups and fact sheets from the codebase, docs and the internet; brief file upkeep and decision log from a decision-complete spec |
-| `senior` | Sub-supervisor for each thinking wave and for the review under the **base** strategic exception; consolidation; survey work that needs synthesis |
+| `standard` | Survey or shallow scan that needs synthesis; bounded brief sections within a given structure |
+| `senior` | Sub-supervisor for each thinking wave and for the review under the **base** strategic exception; consolidation |
 | `staff` | Advisory key thinking per **Advisory orchestrator brief** — orchestrator gathers; no product implementation |
 | `principal` | Advisory only for highest-complexity slices — per **Spawning and approval** |
 
@@ -43,7 +44,8 @@ Pick per aspect and level from importance, complexity and blast radius, not once
 | --- | --- |
 | Pure lookups | `junior` |
 | Reading code, docs, web sources; inventories; fact sheets; brief upkeep; status | `junior` |
-| Survey or shallow scan that needs synthesis; consolidation; well-understood aspect, one clear option space | `senior` |
+| Survey or shallow scan that needs synthesis | `standard` |
+| Consolidation; well-understood aspect, one clear option space at plan level | `senior` |
 | Key thinking, review of the consolidated brief | `staff` |
 | Well-scoped aspect of high complexity: subtle interactions, hard trade-offs, intricate logic where `staff` would likely fail; or a critical, high-impact decision that is hard to reverse (core architecture, security model, data model migration, performance-critical paths), or the hardest deep problem in a bounded scope | `principal` |
 
@@ -71,7 +73,7 @@ Look for parallel work at every phase, then decide per set of tasks:
 ### 1. Intake
 
 1. Restate the idea in one paragraph and fix the **project root**.
-2. Spawn one `senior` to survey the project context (conventions, existing architecture, relevant code, prior decisions) and return a fact sheet with proposed `<slug>`.
+2. Spawn one `standard` to survey the project context (conventions, existing architecture, relevant code, prior decisions) and return a fact sheet with proposed `<slug>`.
 3. Ask only what blocks decomposition (goal, success criteria, hard constraints, out of scope) with `ask-questions`.
 
 ### 2. Aspect decomposition
@@ -83,7 +85,7 @@ Look for parallel work at every phase, then decide per set of tasks:
 
 ### 3. Shallow scan and level assignment
 
-1. Spawn `senior` in parallel per aspect (or one for all small ones) for a shallow scan only: open decisions, dependencies on other aspects, no options analysis.
+1. Spawn `standard` in parallel per aspect (or one for all small ones) for a shallow scan only: open decisions, dependencies on other aspects, no options analysis.
 2. Assign every open decision to a level by the placement rule and record the map (aspect, decision, level, dependencies) in the brief.
 3. Start at Level 1. Phases 4 and 5 repeat per level, top-down.
 
@@ -215,7 +217,7 @@ Follow **Spawn policy** in the mandatory **base** rule.
 - Draft questions give a title for every referenced option, decision and item; an ID may follow in brackets, never alone.
 - Thinker prompts include the fact sheets, decisions so far and the proposal format; the `senior` sub-supervisor prompt grants the sub-supervisor exception explicitly and states whether the user approved `principal`.
 - Brief writer prompts include an Authorization block: project root, may write only `.local/<slug>/`, no commit.
-- Advisory spawns (`staff`, `principal`, and gather lanes on `junior` or `senior`): **Authorization** per **base** **Advisory spawn authorization** (advisory brief on thinker spawns).
+- Advisory spawns (`staff`, `principal`, and gather lanes on `junior`, `standard`, or `senior`): **Authorization** per **base** **Advisory spawn authorization** (advisory brief on thinker spawns).
 - Parallel spawns go in the same turn; wait for the whole wave before the next phase.
 - Do not dump raw subagent output into chat; relay only what the user must decide or verify.
 
