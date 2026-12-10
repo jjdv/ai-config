@@ -1,10 +1,6 @@
 ---
 name: merge-ai-config
-description: >-
-  Reconcile every item of the ai-config repo with this tool, driven by this tool's registry:
-  inventory by sync state, adapt, reverse-adapt installed edits, write repo, tool and registry,
-  list removal candidates, verify. Use after git pull, after local edits, or on another machine where this tool is already bootstrapped.
-  Direct invocation only: a bare run, or a run with `import <name>`.
+description: "Reconcile every item of the ai-config repo with this tool, driven by this tool's registry: inventory by sync state, adapt, reverse-adapt installed edits, write repo, tool and registry, list removal candidates, verify. Use after git pull, after local edits, or on another machine where this tool is already bootstrapped. Direct invocation only: a bare run, or a run with `import <name>`."
 invocation: explicit
 ---
 

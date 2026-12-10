@@ -1,14 +1,6 @@
 ---
 name: assess-scope
-description: >-
-  Analyze an existing feature or code scope across aspects (architecture, data,
-  UX, UI, performance, security and others) and levels (product and system
-  shape, architecture, design detail), report evidence-backed findings and,
-  where warranted, propose improvements. Fully read-only: writes no files,
-  everything is delivered in chat; findings and agreed improvements are consumed
-  by create-plan from the conversation. Use when the user asks
-  to assess, audit, analyze or evaluate an existing feature or module, find what
-  to improve in it, or review its design rather than a diff.
+description: "Analyze an existing feature or code scope across aspects (architecture, data, UX, UI, performance, security and others) and levels (product and system shape, architecture, design detail), report evidence-backed findings and, where warranted, propose improvements. Fully read-only: writes no files, everything is delivered in chat; findings and agreed improvements are consumed by create-plan from the conversation. Use when the user asks to assess, audit, analyze or evaluate an existing feature or module, find what to improve in it, or review its design rather than a diff."
 ---
 
 # Assess scope

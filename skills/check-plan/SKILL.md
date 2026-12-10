@@ -1,13 +1,6 @@
 ---
 name: check-plan
-description: >-
-  Single owner of plan readiness rules, used by create-plan (authoring audit) and
-  sequential-implementation (pre-flight). Verifies an implementation plan is
-  handoff-ready for sequential-implementation in a fresh chat — structure,
-  Decisions and Change log sections, open-only implementation order, linked task
-  and note files, small tasks with acceptance checks and bounded scope, agents
-  (principal user-agreed), autonomy/scope when claimed. Invoke with the plan
-  file path. Read-only audit; use create-plan to fix gaps.
+description: Single owner of plan readiness rules, used by create-plan (authoring audit) and sequential-implementation (pre-flight). Verifies an implementation plan is handoff-ready for sequential-implementation in a fresh chat — structure, Decisions and Change log sections, open-only implementation order, linked task and note files, small tasks with acceptance checks and bounded scope, agents (principal user-agreed), autonomy/scope when claimed. Invoke with the plan file path. Read-only audit; use create-plan to fix gaps.
 ---
 
 # Check plan

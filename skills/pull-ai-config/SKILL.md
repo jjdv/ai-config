@@ -1,8 +1,6 @@
 ---
 name: pull-ai-config
-description: >-
-  Pulls latest origin/main into the local ai-config clone (stash WIP, rebase, restore stash
-  with conflict care, drop stash), then runs merge-ai-config for the current tool. Direct invocation only.
+description: "Pulls latest origin/main into the local ai-config clone (stash WIP, rebase, restore stash with conflict care, drop stash), then runs merge-ai-config for the current tool. Direct invocation only."
 invocation: explicit
 ---
 

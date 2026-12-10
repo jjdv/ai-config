@@ -1,11 +1,6 @@
 ---
 name: ask-questions
-description: >-
-  Ask the user structured clarifying questions before guessing on scope, product
-  policy, or ambiguous requirements. Uses {{tool:ask-user}} with scoped prompts and
-  concrete options. Use when a decision would change implementation, acceptance
-  criteria, or which option to build; when requirements are incomplete; or when
-  the user asks for questions before proceeding.
+description: "Ask the user structured clarifying questions before guessing on scope, product policy, or ambiguous requirements. Uses {{tool:ask-user}} with scoped prompts and concrete options. Use when a decision would change implementation, acceptance criteria, or which option to build; when requirements are incomplete; or when the user asks for questions before proceeding."
 ---
 
 # Ask questions

@@ -1,16 +1,6 @@
 ---
 name: internal-ux-pass
-description: >-
-  Internal UX/UI design pass before the first product edit when implementing
-  simple user-facing surfaces (visual UI and CLI/terminal output humans read).
-  Apply when output, prompts, progress, exit status, quiet/verbose, or
-  structured vs human-readable presentation changes. Agent decides flows and
-  layout internally — no user-facing UX proposals in chat. Use when adding,
-  fixing, or changing user-facing surfaces in a bounded implementation task.
-  Not for greenfield multi-aspect shaping (propose-plan), read-only assessment
-  of existing scope (assess-scope), localhost vs production visual parity
-  (improve-parity), or canonical design tokens and library files (design-system
-  / project design-system skill).
+description: "Internal UX/UI design pass before the first product edit when implementing simple user-facing surfaces (visual UI and CLI/terminal output humans read). Apply when output, prompts, progress, exit status, quiet/verbose, or structured vs human-readable presentation changes. Agent decides flows and layout internally — no user-facing UX proposals in chat. Use when adding, fixing, or changing user-facing surfaces in a bounded implementation task. Not for greenfield multi-aspect shaping (propose-plan), read-only assessment of existing scope (assess-scope), localhost vs production visual parity (improve-parity), or canonical design tokens and library files (design-system / project design-system skill)."
 ---
 
 # Internal UX pass

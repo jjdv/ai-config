@@ -1,9 +1,6 @@
 ---
 name: set-local
-description: >-
-  Adds a skill, agent, or rule to the current tool's machine-local exclusion list
-  (profile.md § Excluded items under ~/.config/ai) so merge and update-harness skip it
-  in this tool, or removes it from that list with un-exclude. Direct invocation only: `{{tool:skill-prefix}}set-local skill|agent|rule <name>` or `{{tool:skill-prefix}}set-local un-exclude skill|agent|rule <name>`.
+description: "Adds a skill, agent, or rule to the current tool's machine-local exclusion list (profile.md § Excluded items under ~/.config/ai) so merge and update-harness skip it in this tool, or removes it from that list with un-exclude. Direct invocation only: `{{tool:skill-prefix}}set-local skill|agent|rule <name>` or `{{tool:skill-prefix}}set-local un-exclude skill|agent|rule <name>`."
 invocation: explicit
 ---
 

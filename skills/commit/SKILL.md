@@ -1,13 +1,6 @@
 ---
 name: commit
-description: >-
-  Proposes then creates git commits from uncommitted changes using conventional
-  commits with short subject-only messages. Always present commit proposal(s) in
-  chat and wait for explicit approval (go/yescommit) before staging or
-  committing — never commit on continue/ok alone or in the same turn as analysis.
-  Default: one commit per feature or initiative. Use when the user asks to
-  commit, run commit, or create commits. Analysis and git commands are delegated per
-  the base rule; the supervisor presents the proposal and gates approval.
+description: "Proposes then creates git commits from uncommitted changes using conventional commits with short subject-only messages. Always present commit proposal(s) in chat and wait for explicit approval (go/yescommit) before staging or committing — never commit on continue/ok alone or in the same turn as analysis. Default: one commit per feature or initiative. Use when the user asks to commit, run commit, or create commits. Analysis and git commands are delegated per the base rule; the supervisor presents the proposal and gates approval."
 invocation: explicit
 ---
 

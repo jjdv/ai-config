@@ -1,11 +1,6 @@
 ---
 name: instructions
-description: >-
-  Give clear numbered steps for actions only the human should take (terminal
-  commands, UI, approvals, pasting output back) when a gate blocks the agent.
-  Use staged relay: operator set A first, then the agent runs set B, then
-  operator set C adapted from B. Also when the user invokes {{tool:skill-prefix}}instructions
-  or attaches this skill.
+description: "Give clear numbered steps for actions only the human should take (terminal commands, UI, approvals, pasting output back) when a gate blocks the agent. Use staged relay: operator set A first, then the agent runs set B, then operator set C adapted from B. Also when the user invokes {{tool:skill-prefix}}instructions or attaches this skill."
 ---
 
 # Instructions

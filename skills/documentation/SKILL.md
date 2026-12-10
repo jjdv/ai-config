@@ -1,13 +1,6 @@
 ---
 name: documentation
-description: >-
-  Places and formats project documentation in the correct folder (agent skills,
-  docs, package README, .local). When the repo has project-best-practices,
-  treat it as part of the documentation set — update references/ alongside docs/.
-  Use when creating, moving, or restructuring docs, READMEs, specs, runbooks,
-  agent context, implementation plans, API documentation, glossaries, after
-  implementation or recorded decisions that change durable project facts (not
-  only create/move docs), or when the user asks where documentation belongs.
+description: Places and formats project documentation in the correct folder (agent skills, docs, package README, .local). When the repo has project-best-practices, treat it as part of the documentation set — update references/ alongside docs/. Use when creating, moving, or restructuring docs, READMEs, specs, runbooks, agent context, implementation plans, API documentation, glossaries, after implementation or recorded decisions that change durable project facts (not only create/move docs), or when the user asks where documentation belongs.
 ---
 
 # Project documentation

@@ -1,15 +1,6 @@
 ---
 name: review-branch
-description: >-
-  Manual-only read-only git branch review scoped to branch delta. When no branch
-  is named, reviews the current branch vs main. Default --pr mode reports only
-  PR blockers (proven runtime/editor breakage); --full adds regression risk and
-  unnecessary-global table. Infers ticket/page-group scope; applies
-  intentional-scoping, necessary-for-ticket, pre-existing-pattern, and
-  finding-legitimacy gates. Discovers per-repo `references/code-review.md` from
-  project-best-practices when present. Invoke only when attached or asked (e.g.
-  review-branch). Review only — no edits, commits, or branch checkout without
-  permission.
+description: "Manual-only read-only git branch review scoped to branch delta. When no branch is named, reviews the current branch vs main. Default --pr mode reports only PR blockers (proven runtime/editor breakage); --full adds regression risk and unnecessary-global table. Infers ticket/page-group scope; applies intentional-scoping, necessary-for-ticket, pre-existing-pattern, and finding-legitimacy gates. Discovers per-repo `references/code-review.md` from project-best-practices when present. Invoke only when attached or asked (e.g. review-branch). Review only — no edits, commits, or branch checkout without permission."
 invocation: explicit
 ---
 

@@ -1,10 +1,6 @@
 ---
 name: update-harness
-description: >-
-  MANDATORY after creating, updating, renaming, or deleting any harness item (rule, skill, agent)
-  in this tool or in the ai-config harness repo. Syncs only the named items between the repo and
-  this tool in the same turn (adapt, write, hash, register, verify). Also on update-harness
-  (bare sweep of this tool's registry). Narrower than merge-ai-config.
+description: MANDATORY after creating, updating, renaming, or deleting any harness item (rule, skill, agent) in this tool or in the ai-config harness repo. Syncs only the named items between the repo and this tool in the same turn (adapt, write, hash, register, verify). Also on update-harness (bare sweep of this tool's registry). Narrower than merge-ai-config.
 ---
 
 # update-harness

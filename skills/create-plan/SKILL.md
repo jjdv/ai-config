@@ -1,19 +1,6 @@
 ---
 name: create-plan
-description: >-
-  Create or update implementation plans for sequential-implementation: small
-  tasks (one outcome, bounded scope, acceptance check) with a decided Agent each,
-  a Decisions section for cross-task choices, notes/ for scout findings, and
-  check-plan as the single owner of readiness rules (read before authoring, run
-  as the final audit until READY). Authoring is delegated (scouts at the lowest
-  fitting tier, senior author). Includes replan mode when sequential-implementation reports a plan
-  issue. Use when drafting a plan, extending phases, re-syncing after completed
-  tasks, replanning, or before telling the user to run sequential-implementation.
-  Author plans to minimize user manual work and execution-time gates (gate budget,
-  batched authoring questions, chat-first handoffs aligned with sequential-implementation).
-  Also use for planning a website/page-group migration (routes, domains, blocks
-  or page types from a reference repo; "plan a migration", "create migration
-  plan", migration scope) — load references/migration-workflow.md.
+description: "Create or update implementation plans for sequential-implementation: small tasks (one outcome, bounded scope, acceptance check) with a decided Agent each, a Decisions section for cross-task choices, notes/ for scout findings, and check-plan as the single owner of readiness rules (read before authoring, run as the final audit until READY). Authoring is delegated (scouts at the lowest fitting tier, senior author). Includes replan mode when sequential-implementation reports a plan issue. Use when drafting a plan, extending phases, re-syncing after completed tasks, replanning, or before telling the user to run sequential-implementation. Author plans to minimize user manual work and execution-time gates (gate budget, batched authoring questions, chat-first handoffs aligned with sequential-implementation). Also use for planning a website/page-group migration (routes, domains, blocks or page types from a reference repo; \"plan a migration\", \"create migration plan\", migration scope) — load references/migration-workflow.md."
 ---
 
 # Create Plan

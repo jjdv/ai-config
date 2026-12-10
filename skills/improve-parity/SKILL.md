@@ -1,12 +1,6 @@
 ---
 name: improve-parity
-description: >-
-  CSS parity then visual parity — compare localhost vs production on mapped
-  key elements (block → component → text), classify gaps (CSS vs structural
-  vs original-inconsistency), fix CSS-fixable issues, and report structural /
-  reference problems before pixel-chasing. Use when pages drifted after refactors,
-  migration parity regressed, or the user asks for visual/CSS parity, improve-parity,
-  production match, or 1:1 styling vs the reference site.
+description: CSS parity then visual parity — compare localhost vs production on mapped key elements (block → component → text), classify gaps (CSS vs structural vs original-inconsistency), fix CSS-fixable issues, and report structural / reference problems before pixel-chasing. Use when pages drifted after refactors, migration parity regressed, or the user asks for visual/CSS parity, improve-parity, production match, or 1:1 styling vs the reference site.
 ---
 
 # Improve parity

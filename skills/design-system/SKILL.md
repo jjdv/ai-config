@@ -1,8 +1,6 @@
 ---
 name: design-system
-description: >-
-  Pencil canonical design-system file (tokens, gallery, atoms). Use when
-  authoring or refactoring the repo's design-system .pen or responsive themes.
+description: "Pencil canonical design-system file (tokens, gallery, atoms). Use when authoring or refactoring the repo's design-system .pen or responsive themes."
 ---
 
 # Design system (canonical `.pen` + tokens)

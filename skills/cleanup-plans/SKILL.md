@@ -1,13 +1,6 @@
 ---
 name: cleanup-plans
-description: >-
-  Retire finished implementation plans (markdown with `plan: true` frontmatter, or alternate trackers):
-  promote durable content to docs/, agent references, and committed code; relocate
-  operational scripts out of .local/; then delete the entire plan footprint so
-  .local/ holds only active work. Requires the user to name the plans directory;
-  discover candidates by probing markdown in that folder's root — not by filename.
-  Use when the user asks to cleanup plans, clean up .local/, or retire completed
-  trackers after sequential-implementation — without leaving orphaned subfolders.
+description: "Retire finished implementation plans (markdown with `plan: true` frontmatter, or alternate trackers): promote durable content to docs/, agent references, and committed code; relocate operational scripts out of .local/; then delete the entire plan footprint so .local/ holds only active work. Requires the user to name the plans directory; discover candidates by probing markdown in that folder's root — not by filename. Use when the user asks to cleanup plans, clean up .local/, or retire completed trackers after sequential-implementation — without leaving orphaned subfolders."
 invocation: explicit
 ---
 

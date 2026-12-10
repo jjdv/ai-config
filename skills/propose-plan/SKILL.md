@@ -1,15 +1,6 @@
 ---
 name: propose-plan
-description: >-
-  Elaborate an initial idea into a decision-complete plan brief covering
-  architecture, data structures, UX, UI, performance, security and other
-  relevant aspects. Settles decisions level by level (product and system shape,
-  architecture, design detail), researching each level with tiered subagents
-  once the level above is settled, asks the user to decide every open direction
-  with ask-questions (each with a recommendation), records decisions in a
-  brief, then hands off to create-plan. Use when the user has an idea, feature
-  or initiative that needs shaping before a plan is written, or asks to
-  propose, design or elaborate a plan.
+description: Elaborate an initial idea into a decision-complete plan brief covering architecture, data structures, UX, UI, performance, security and other relevant aspects. Settles decisions level by level (product and system shape, architecture, design detail), researching each level with tiered subagents once the level above is settled, asks the user to decide every open direction with ask-questions (each with a recommendation), records decisions in a brief, then hands off to create-plan. Use when the user has an idea, feature or initiative that needs shaping before a plan is written, or asks to propose, design or elaborate a plan.
 ---
 
 # Propose plan

@@ -1,10 +1,6 @@
 ---
 name: debug-in-browser
-description: >-
-  ALWAYS use when browser debugging is needed. Route lightweight checks to
-  browser tooling; delegate deep automation (evaluate, caret, console/network,
-  flaky repro) to the playwright subagent. Evidence-first workflow with
-  mandatory cleanup of DEBUG_TMP instrumentation.
+description: ALWAYS use when browser debugging is needed. Route lightweight checks to browser tooling; delegate deep automation (evaluate, caret, console/network, flaky repro) to the playwright subagent. Evidence-first workflow with mandatory cleanup of DEBUG_TMP instrumentation.
 ---
 
 # Debug in browser

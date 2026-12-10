@@ -1,12 +1,6 @@
 ---
 name: sequential-implementation
-description: >-
-  Execute a plan task by task as a thin executor under the Delegation rules:
-  audit the plan with check-plan (READY required), then for each task write a
-  decision-complete run-time spec from the task, its Decisions and its notes,
-  run the task's Agent, verify, update plan status. Plan issues trigger a
-  replan via create-plan. Use when the user asks to implement, execute, or
-  continue a plan step-by-step, or run sequential-implementation on a plan path.
+description: "Execute a plan task by task as a thin executor under the Delegation rules: audit the plan with check-plan (READY required), then for each task write a decision-complete run-time spec from the task, its Decisions and its notes, run the task's Agent, verify, update plan status. Plan issues trigger a replan via create-plan. Use when the user asks to implement, execute, or continue a plan step-by-step, or run sequential-implementation on a plan path."
 invocation: explicit
 ---
 
