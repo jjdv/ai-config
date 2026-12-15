@@ -18,6 +18,7 @@ Targeted sync of **named** harness items (rules, skills, agents) between the rep
 
 - Managed = listed in `registry.json`. Anything else in the tool is foreign: never read for sync, adopted, registered, edited or deleted. This holds for items in `profile.md` § Skip list and for unregistered tool items that have no repo counterpart.
 - Items in `profile.md` § Excluded items get no adapt and no write: their registry entry is kept and they are listed as "excluded". An excluded item already installed stays put.
+- The **Local LSP servers** skill (`local-lsp-servers`): when this tool's `profile.md` records native language-server support, do not create or render it — skip it like an excluded item and use the native facility instead. With no native support, render it normally, with the profile inventory inserted per its adaptation note.
 - Act only on repo items or on items the user names. A named item that exists only in the tool and not in the repo is a user-nominated import (reverse adaptation).
 - Installed files are rendered output: edit the canonical repo file, not the installed copy, unless the user edited the installed copy on purpose.
 

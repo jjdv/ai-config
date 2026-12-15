@@ -13,6 +13,7 @@ Full reconcile between the repo and the **current tool**. Narrower runs of the s
 - Runs against **this tool's registry only**. Other tools catch up through their own `merge-ai-config` run; never read or write another tool's directory under `<xdg>/ai/`.
 - Managed = listed in `registry.json`. A repo item that is not in the registry is **new**. Anything in the tool that is neither registered nor in the repo is **foreign**: never adopted, registered, edited or deleted, whatever an old install list says; report only a count.
 - Items in `profile.md` § Excluded items get no adapt and no write: their registry entry is kept and they are listed as "excluded". An excluded item already installed stays put. There is no per-item tool restriction key; exclusion is per tool and machine-local.
+- The **Local LSP servers** skill (`local-lsp-servers`): when this tool's `profile.md` records native language-server support, do not create or render it — skip it like an excluded item and use the native facility instead. With no native support, render it normally, with the profile inventory inserted per its adaptation note.
 - **Import** of a foreign item into the repo happens only on explicit user nomination (a run with `import <name>`, or the user naming it). Never automatic, never inferred from the inventory.
 - Installed files are rendered output: edit canonical repo files, not installed copies, unless the user edited the installed copy on purpose (that is the "installed edited" state below).
 
