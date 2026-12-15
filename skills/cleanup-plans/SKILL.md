@@ -1,6 +1,6 @@
 ---
 name: cleanup-plans
-description: "Retire finished implementation plans (markdown with `plan: true` frontmatter, or alternate trackers): promote durable content to docs/, agent references, and committed code; relocate operational scripts out of .local/; then delete the entire plan footprint so .local/ holds only active work. Requires the user to name the plans directory; discover candidates by probing markdown in that folder's root — not by filename. Use when the user asks to cleanup plans, clean up .local/, or retire completed trackers after sequential-implementation — without leaving orphaned subfolders."
+description: "Retire finished implementation plans (markdown with `plan: true` frontmatter, or alternate trackers): promote durable content to docs/, agent references, and committed code; relocate operational scripts out of .local/; then delete the entire plan footprint so .local/ holds only active work. Works on the `.local/` folder of the workspace root (in a multi-root workspace, only the `.local/` folders the user names in chat); discover candidates by probing markdown in that folder's root — not by filename. Use when the user asks to cleanup plans, clean up .local/, or retire completed trackers after sequential-implementation — without leaving orphaned subfolders."
 invocation: explicit
 ---
 
@@ -14,16 +14,14 @@ Pair with **`create-plan`** / **`sequential-implementation`** and the **`documen
 
 ## Mandatory input — plans directory
 
-**Do not start** until the user gives an explicit **plans directory** (`PLANS_DIR`) — absolute path or path relative to the project git root.
+**`PLANS_DIR`** is the **`.local/` folder of a workspace root** — the project git root in a single-root workspace. Scope discovery and deletions to this tree only.
 
-| User provides | Meaning |
-|---------------|---------|
-| `/path/to/repo/.local` | Scope discovery and deletions to this tree only |
-| `.local` | Resolve under project root |
+| Workspace | `PLANS_DIR` |
+|-----------|-------------|
+| Single root | `<workspace root>/.local/`, resolved without a question |
+| Multi-root | Only the `.local/` folders the user names in the current chat. **Ask** with `{{tool:ask-user}}`, listing the workspace roots as options, then wait. **Never** infer, guess or pick a default. |
 
-If the directory is missing, ambiguous, or equals the repo root → **stop and ask**.
-
-**Never** assume `.local/` without the user naming it in the current message.
+A named folder must be the `.local/` of a workspace root. **Never** use a `.local/` under the user's home directory outside a workspace root (for example the home-level `.local/`), and never assume one. If the resolved folder is missing or ambiguous → **stop and ask**.
 
 Optional **narrowing** (user may add):
 
@@ -184,7 +182,7 @@ Search committed docs, runbooks, `package.json`, and agent references for paths 
 
 **Forbidden when substituting deleted footprint paths:** pointing at **any** other `.local/` path (another plan file, initiative folder, `notes/`, or “active” plan still in `PLANS_DIR`). Pick `docs/`, `scripts/`, runbooks, or agent `references/` only.
 
-**Verification (before step 6 or before report done):** search the **committed** tree (exclude `PLANS_DIR` and gitignored paths). Grep for `.local/` must return **zero** link/path hits; `~/.local/` home-dir toolchain paths and `.gitignore` entries for `.local/` do not count. Fix or promote until clean.
+**Verification (before step 6 or before report done):** search the **committed** tree (exclude `PLANS_DIR` and gitignored paths). Grep for `.local/` must return **zero** link/path hits that point at a resolved workspace-root `.local/` folder; matches that point elsewhere (for example a home-directory path that happens to contain `.local/`) and `.gitignore` entries for `.local/` do not count. Fix or promote until clean.
 
 Re-run reference search until **nothing** points at footprint paths you will delete.
 
@@ -268,7 +266,7 @@ After retirement of a completed plan: **no** `<slug>/` folder and **no** plan fi
 
 ## Anti-patterns
 
-- Cleaning without a user-named `PLANS_DIR`
+- Cleaning a multi-root workspace without the user naming its `.local/` folders in chat, or guessing one
 - Using `*-plan.md` (or any filename) as the discovery signal
 - Recursing into `PLANS_DIR` to **find** plans (only to enumerate an eligible plan's footprint)
 - Deleting any root markdown without passing the eligibility gate
