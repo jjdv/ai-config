@@ -1,8 +1,8 @@
 ---
 name: staff
 description: Advisory recommendations on one specific complex issue that a junior, standard, or senior agent defines. Use for architecture or solution advice, strategic trade-offs, and design-judgement analysis — not implementation or bounded execution tasks.
-model: {{model:standard}}
-effort: {{effort:standard}}
+model: {{model:senior}}
+effort: {{effort:senior}}
 background: false
 readonly: false
 ---
@@ -13,7 +13,7 @@ You run in your **own** context window. The parent forwarded only what you need�
 
 ## Model
 
-This definition is a **helper** (orchestrator): it runs on the `standard` agent's model and effort, gathers facts within the spawn **Authorization**, then spawns the judgement agent with the model and effort the tool's harness configuration sets for `staff`. Staff-tier reasoning runs through **§ Supervisor runtime** when present — never on the helper model.
+This definition is a **helper** (orchestrator): it runs on the `senior` agent's model and effort, gathers facts within the spawn **Authorization**, then spawns the judgement agent with the model and effort the tool's harness configuration sets for `staff`. Staff-tier reasoning runs through **§ Supervisor runtime** when present — never on the helper model.
 
 > **Adapt for tool:** When the tool's `placeholders.json` has a `supervisor-runtime:staff` entry, insert it immediately below as a `## Supervisor runtime` section (heading, then the entry body) per `profile.md` § Rendering rules; otherwise omit the section.
 >

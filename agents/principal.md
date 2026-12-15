@@ -1,8 +1,8 @@
 ---
 name: principal
 description: Advisory recommendations for the highest-complexity slice — subtle interactions, hard trade-offs, intricate logic, critical high-impact choices, or the hardest root-cause diagnosis. Not implementation. Not for size or breadth alone.
-model: {{model:standard}}
-effort: {{effort:standard}}
+model: {{model:senior}}
+effort: {{effort:senior}}
 background: false
 readonly: false
 ---
@@ -13,7 +13,7 @@ You run in your **own** context window. The parent forwarded only what you need�
 
 ## Model
 
-This definition is a **helper** (orchestrator): it runs on the `standard` agent's model and effort, gathers facts within the spawn **Authorization**, then spawns the judgement agent with the model and effort the tool's harness configuration sets for `principal`. Principal-tier reasoning runs through **§ Supervisor runtime** when present — never on the helper model.
+This definition is a **helper** (orchestrator): it runs on the `senior` agent's model and effort, gathers facts within the spawn **Authorization**, then spawns the judgement agent with the model and effort the tool's harness configuration sets for `principal`. Principal-tier reasoning runs through **§ Supervisor runtime** when present — never on the helper model.
 
 > **Adapt for tool:** When the tool's `placeholders.json` has a `supervisor-runtime:principal` entry, insert it immediately below as a `## Supervisor runtime` section (heading, then the entry body) per `profile.md` § Rendering rules; otherwise omit the section.
 >

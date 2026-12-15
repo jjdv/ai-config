@@ -14,8 +14,8 @@ Canonical rules, skills and agents contain placeholders only where the text must
 | Placeholder | Meaning: what the value must be | Allowed in |
 | --- | --- | --- |
 | `{{agent:<name>}}`, one per agent in `agents/` | Argument text that selects that agent inside a spawn call, including a model argument when the tool requires one at the call site | spawn-call examples and delegation instructions only; prose names the agent in plain text |
-| `{{model:<name>}}`, one per tier agent that pins its own model (`junior`, `standard`, `senior`); the helpers `staff` and `principal` use `standard`'s entry | The tool's model identifier for that agent | `model:` frontmatter of `agents/*.md` only |
-| `{{effort:<name>}}`, one per tier agent that pins its own effort (`junior`, `standard`, `senior`); the helpers `staff` and `principal` use `standard`'s entry | The tool's effort value for that agent; empty string means omit the line | `effort:` frontmatter of `agents/*.md` only |
+| `{{model:<name>}}`, one per tier agent that pins its own model (`junior`, `standard`, `senior`); the helpers `staff` and `principal` use `senior`'s entry | The tool's model identifier for that agent | `model:` frontmatter of `agents/*.md` only |
+| `{{effort:<name>}}`, one per tier agent that pins its own effort (`junior`, `standard`, `senior`); the helpers `staff` and `principal` use `senior`'s entry | The tool's effort value for that agent; empty string means omit the line | `effort:` frontmatter of `agents/*.md` only |
 | `{{tool:<capability>}}` | the capability table below | skills, rules, agents; only where the exact tool key must appear |
 | `{{path:agents}}`, `{{path:skills}}` | Installed directories of the tool for agents and skills (`null` for a kind without a `dir` mechanism); values never end in a slash, call sites add the separator | skills, agents |
 | `{{path:browser-tmp}}` | Subdirectory name under `.tmp/` for output of the tool's browser tooling | rules, skills |
