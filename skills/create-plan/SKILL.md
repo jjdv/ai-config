@@ -1,6 +1,6 @@
 ---
 name: create-plan
-description: "Create or update implementation plans for sequential-implementation: small tasks (one outcome, bounded scope, acceptance check) with a decided Agent each, a Decisions section for cross-task choices, notes/ for scout findings, and check-plan as the single owner of readiness rules (read before authoring, run as the final audit until READY). Authoring is delegated (scouts at the lowest fitting tier, senior author). Includes replan mode when sequential-implementation reports a plan issue. Use when drafting a plan, extending phases, re-syncing after completed tasks, replanning, or before telling the user to run sequential-implementation. Author plans to minimize user manual work and execution-time gates (gate budget, batched authoring questions, chat-first handoffs aligned with sequential-implementation). Also use for planning a website/page-group migration (routes, domains, blocks or page types from a reference repo; \"plan a migration\", \"create migration plan\", migration scope) — load references/migration-workflow.md."
+description: "Create or update implementation plans for sequential-implementation: small tasks (one outcome, bounded scope, acceptance check) with a decided Agent each, a Decisions section for cross-task choices, notes/ for scout findings, and check-plan as the single owner of readiness rules (read before authoring, run as the final audit until READY). Authoring is delegated (scouts at the lowest fitting tier, senior author) and needs an approved `propose-plan` brief first. Includes replan mode when sequential-implementation reports a plan issue. Use when drafting a plan, extending phases, re-syncing after completed tasks, replanning, or before telling the user to run sequential-implementation. Author plans to minimize user manual work and execution-time gates (gate budget, batched authoring questions, chat-first handoffs aligned with sequential-implementation). Also use for planning a website/page-group migration (routes, domains, blocks or page types from a reference repo; \"plan a migration\", \"create migration plan\", migration scope) — load references/migration-workflow.md."
 ---
 
 # Create Plan
@@ -12,6 +12,18 @@ description: "Create or update implementation plans for sequential-implementatio
 Produce and maintain plans structured for **`sequential-implementation`**. A task is **small**: one outcome, bounded scope, an acceptance check, references to cross-task decisions and notes, and a decided Agent (the lowest tier whose scope fits, per the task-to-tier mapping). Tasks are not decision-complete specs: the supervisor running the plan writes the spec for each task at run time from the task, the **Decisions** section and the notes. Plan effort goes into making tasks small enough for low-tier Agents. A task whose spec cannot be written at run time from the task, the **Decisions** and the notes is a plan issue (**Replan mode**), not something the executor guesses.
 
 **Contract:** A plan is **handoff-ready** only when `check-plan` returns `READY`, i.e. a **fresh chat** can run `{{tool:skill-prefix}}sequential-implementation <plan-path>` with **no prior context**.
+
+## Judgement gate
+
+Run the **Judgement gate** of the **Planning-process exception** (`delegation` skill) before any spawn, tool call or plan write.
+
+## Brief entry gate
+
+Authoring (new plan, extend, re-sync, replan) starts only when `.local/<slug>/brief.md` has frontmatter `status: approved` and covers scope: main goal and non-goals, and key decisions. When the brief is missing or incomplete, run the `propose-plan` Intake phase (and the following phases) in all modes, and author only once the brief is approved; do not write plan text from a draft or incomplete brief.
+
+- **Locked:** the brief's main goal, non-goals and recorded decisions are locked. A contradiction found while authoring (in a task, a Decisions row or a replan change) stops the work and goes back to the user.
+- **Key-impact choice found while authoring** (as defined in `propose-plan`): ask the user with `{{tool:ask-user}}`, recommended option first with its reason; `junior` records the answer in the brief's decision log, then the plan's **Decisions** cites it.
+- **Local choice found while authoring** (purely local, one clearly dominant direction): the author settles it; `junior` records it in the brief's decision log with Source `proposed` and it is listed for user confirmation in the next `{{tool:ask-user}}` round; once confirmed, Source becomes `proposed-confirmed`. A key-impact choice is never settled this way.
 
 ## Readiness: check-plan is the single owner
 
@@ -25,7 +37,7 @@ Produce and maintain plans structured for **`sequential-implementation`**. A tas
 Main thread is a supervisor; plan authoring is delegated:
 
 1. **Scouts:** `{{tool:spawn-agent}}` at the lowest tier per the task-to-tier mapping (`{{agent:junior}}` for narrow scouting; `{{agent:standard}}` when synthesis is required), split by area (code, docs, conventions, external sources). Scouts are read-only for the repo; their only write is their own notes file under `.local/<slug>/notes/`, named in the authorization block of the spawn prompt.
-2. **Author:** `{{tool:spawn-agent}}({{agent:senior}})` writes the plan, passing this skill's text, `check-plan`'s SKILL.md path, project root, scope, the brief path (when present) and the note paths. The author acts as sub-supervisor under the **base** strategic exception (scouting and authoring subtasks). Advisory spawns use **Advisory spawn authorization** and **Advisory orchestrator brief**; `principal` only with user approval (see **Agent approvals**).
+2. **Author:** `{{tool:spawn-agent}}({{agent:senior}})` writes the plan, passing this skill's text, `check-plan`'s SKILL.md path, project root, scope, the approved brief path (required by the **Brief entry gate**) and the note paths. The author acts as sub-supervisor under the **Strategic exception** (scouting and authoring subtasks). It never spawns `staff` or `principal`: for key analysis it returns `needs upgrade: <staff or principal> - <reason>`, and the main thread spawns that agent under the **Planning-process exception**, with no per-spawn approval for `principal`. It writes plan text against the locked brief and decisions. A `principal` **Agent** recorded for a plan task still needs **Agent approvals**.
 3. **Questions:** a subagent cannot ask the user. It returns questions and proposed `principal` Agents; the supervisor batches them into as few `{{tool:ask-user}}` rounds as possible (see **User-facing wording**), then re-spawns the author with the answers.
 4. **Audit:** the supervisor runs the `check-plan` audit after the author returns (Workflow step 7).
 
@@ -36,7 +48,7 @@ Task execution later uses each task's **Agent**.
 - **Reports and questions:** name tasks, decisions, **gates**, sections and findings by title or short plain-language description; id or gate code in brackets only when titles need disambiguation (e.g. `Cache invalidation [D2]`, `OVH-G1 lock test [UG3]`), **never by id or code alone**. Question wording follows the `ask-questions` skill.
 - **Operator gates:** each gate has a **human title**, **place in the flow** (phase/milestone), **purpose**, **runbook or script**, **record in** (`gate-results` section), and **unblocks** (agent milestones named by title). Group gates that the operator runs in one session into **one gate row** (one harness, one relocation day) — do not scatter many ⏸ rows for the same milestone.
 - **When the user must act:** **Operator handoff**, **Operator gates**, and runbook text must be paste-ready for the executor: classify steps into operator sets **A** / **C** vs agent set **B** (see **instructions** **Staged gate relay**). Runbooks supply fenced commands for operator steps; label or order steps so the executor knows what is **B** (read-only verify, diffs — no secrets). At execution time the supervisor sends **A** first, runs **B** after user reply, then **C** adapted from **B** — **instructions** shape. State that the user may **reply in chat only**; the executor updates the plan and `gate-results.md`. The user is never required to edit plan or task files or to mirror **Implementation order**, **Agent approvals**, **Open questions**, or task **Status**.
-- **Authoring:** batch open product or policy choices into one `{{tool:ask-user}}` round when possible; do not structure the plan so the user must confirm each phase or approve `junior`/`standard`/`senior` work task by task.
+- **Authoring:** batch open product, policy or key-impact choices into one `{{tool:ask-user}}` round when possible, each with its recommended option first and a reason; do not structure the plan so the user must confirm each phase or approve `junior`/`standard`/`senior` work task by task.
 
 **Migration planning** (website/page-group migration, "plan a migration of these pages"): read `references/migration-workflow.md` and follow it; it authors through this skill. Do not load it for other plans.
 
@@ -46,12 +58,12 @@ Read and follow this skill **before finishing** when **any** of:
 
 | Trigger | Action |
 | --- | --- |
-| **New plan** | **Workflow (new plan)** |
-| **Plan extended** (new phase/task, parity round, scope change) | **Plan update workflow**, then the audit |
-| **Batch completion** (many tasks marked ✅ outside sequential-implementation) | **Out-of-band completion** |
-| **Plan issue reported** by `sequential-implementation` | **Replan mode** |
-| **Pre-flight failed** (`check-plan` not `READY`) | Fix the reported gaps with this skill, then re-run the audit |
-| **Conventions/docs changed** after plan was `ready` | Update **Context references** and affected tasks, then the audit |
+| **New plan** | **Judgement gate** and **Brief entry gate**, then **Workflow (new plan)** |
+| **Plan extended** (new phase/task, parity round, scope change) | **Judgement gate** and **Brief entry gate**, then **Plan update workflow**, then the audit |
+| **Batch completion** (many tasks marked ✅ outside sequential-implementation) | **Judgement gate** and **Brief entry gate**, then **Out-of-band completion** |
+| **Plan issue reported** by `sequential-implementation` | **Judgement gate** and **Brief entry gate**, then **Replan mode** |
+| **Pre-flight failed** (`check-plan` not `READY`) | **Judgement gate** and **Brief entry gate**, then fix the reported gaps with this skill, then re-run the audit |
+| **Conventions/docs changed** after plan was `ready` | **Judgement gate** and **Brief entry gate**, then update **Context references** and affected tasks, then the audit |
 
 **After every structural edit** (phases, order, decisions, context refs, fresh chat handoff): re-run the audit before replying done.
 
@@ -85,7 +97,7 @@ Minimize how often execution pauses for the user and how much they do outside th
 | **Autonomy & authorization** | When multi-session work justifies it, pre-approve safe ops (dev server, read-only prod compare, plan-scoped edits) so routine environment use does not pause the run. |
 | **Operator handoff** | Explicit user steps only for rare milestones: deploy, prod credentials, irreversible external effects, only when authority, access or an unresolved product/policy decision prevents executor action; group compatible milestones and keep **agent set B** (read-only verify, diffs, local scripts without secrets) with the executor — not in the operator checklist. Each gate runbook: fenced commands for **A**/**C**; optional **Agent verification (B)** section listing what the executor runs after operator **A**. So `sequential-implementation` can relay **A → B → C** per **instructions** without the user opening files. |
 | **Open questions** | Few rows; **Blocks** only tasks that truly cannot proceed; resolve at authoring when scouts or the brief can settle them. |
-| **Agent approvals** | Only `principal`; no user gates for lower tiers. |
+| **Agent approvals** | Only a plan task whose Agent is `principal`; judgement spawns during planning need no approval; no user gates for lower tiers. |
 | **Fresh chat handoff** | **Continue autonomously** through **Implementation order**; repair plan issues automatically; pause only for unresolved user input under § **User escalation required** or missing `principal` approval. |
 
 Group independent knowable questions into one round; do not group dependent decisions or bypass required authorization. Honor confirmed scope and existing approvals, including specific shared paths/actions. The executor owns bookkeeping and accepts chat-only results. `check-plan` audits these requirements under **User work and execution gates**.
@@ -155,8 +167,8 @@ When work finishes outside sequential-implementation:
 
 ## Plan update workflow (extend / re-sync)
 
-1. Read the current plan end-to-end.
-2. Add phase/task rows in **Phases**; create `.local/<slug>/tasks/<id>.md` for each task (see **Authoring tasks**); add new cross-task choices to **Decisions**.
+1. Run the **Judgement gate** and the **Brief entry gate**, then read the current plan end-to-end.
+2. Add phase/task rows in **Phases**; create `.local/<slug>/tasks/<id>.md` for each task (see **Authoring tasks**); add new cross-task choices to **Decisions**, asking key-impact ones first.
 3. Add scout tasks where new work depends on discovery.
 4. Append **only new open IDs** to **Implementation order**.
 5. Update **Progress summary**, header `(next: …)`, **Context references**, **Fresh chat handoff** for the new next task.
@@ -165,10 +177,10 @@ When work finishes outside sequential-implementation:
 
 ## Replan mode
 
-Triggered when `sequential-implementation` reports a plan issue (task ID, what failed or does not fit). The supervisor spawns `{{tool:spawn-agent}}({{agent:senior}})` with this skill, `check-plan`'s SKILL.md path, the plan path, the issue report and, when the replan follows an audit, the **complete** `check-plan` Findings table (every row, fails and warns). The replan agent assesses the problematic task and its impact on the following tasks, then may edit the plan within these limits:
+Triggered when `sequential-implementation` reports a plan issue (task ID, what failed or does not fit). Run the **Judgement gate** and the **Brief entry gate** first. The supervisor spawns `{{tool:spawn-agent}}({{agent:senior}})` with this skill, `check-plan`'s SKILL.md path, the plan path, the issue report and, when the replan follows an audit, the **complete** `check-plan` Findings table (every row, fails and warns). The replan agent assesses the problematic task and its impact on the following tasks, then may edit the plan within these limits:
 
 - Edits only tasks **not yet done**. Completed tasks are never rewritten; add a corrective task instead.
-- Stays within the plan's original goal and scope.
+- Stays within the brief's main goal and non-goals, the plan's original scope and the brief's locked decisions.
 - Does not reverse **Decisions** the user approved.
 - Does not assign `principal` without recorded user approval.
 - Appends a **Change log** entry: date, task IDs, what changed, why.
@@ -180,7 +192,7 @@ The replan agent fixes **every** finding in one pass: it works through the whole
 ## Before writing (new plan)
 
 1. Confirm **project root** (git root).
-2. Gather scope, constraints, success criteria; read the brief at `.local/<slug>/brief.md` when `propose-plan` produced one and treat its decisions as locked.
+2. Read the approved brief at `.local/<slug>/brief.md` (**Brief entry gate**); gather only the constraints and success criteria it does not settle. Its goal, non-goals and decisions are locked.
 3. Separate task details from durable knowledge (**documentation** skill).
 4. Confirm external-environment requests (**External environment boundary**).
 
@@ -196,7 +208,7 @@ No tasks mutating GitHub, remote deploy, hosted datasets, etc. unless the user *
 .local/
   <slug>-plan.md           # Main plan — sole entry point for sequential-implementation
   <slug>/
-    brief.md                # Plan brief from propose-plan (when present)
+    brief.md                # Approved plan brief from propose-plan (required)
     architecture.md         # Target layout, inventory (optional)
     notes/                  # Scout findings and analysis recommendations
       <name>.md
@@ -207,7 +219,7 @@ No tasks mutating GitHub, remote deploy, hosted datasets, etc. unless the user *
 | Content | Path |
 |---------|------|
 | Main plan (lean **entry point**: phases, task index, decisions, progress) | `.local/<slug>-plan.md` — slug is short kebab-case (e.g. `date-input-migration`) |
-| Plan brief handed off by `propose-plan` | `.local/<slug>/brief.md` |
+| Approved plan brief from `propose-plan` (required entry gate) | `.local/<slug>/brief.md` |
 | Task files | `.local/<slug>/tasks/<task-id>.md` — **never** a repo-wide `.local/tasks/` |
 | Scout findings, analysis recommendations | `.local/<slug>/notes/<name>.md` |
 | Initiative reference (design targets, runbooks) | `.local/<slug>/architecture.md`, … |
@@ -227,7 +239,7 @@ Follow the **`documentation`** skill. Link tasks from the plan as `[1.1.md](<slu
 - A task states what it delivers and how to check it, not how to build it. Do not pre-write file-by-file change lists; the executing supervisor derives them from the task, **Decisions** and notes.
 - **Splitting procedure:** add rows in **Phases** (+ task files); move scope and acceptance from the oversized task and tighten **Out of scope** on each; insert new IDs in **Implementation order** in dependency order; update **Fresh chat handoff** `(next: …)` and **Context references**.
 
-**Decisions.** Put a choice in `## Decisions` (ID `D1`, `D2`, …) when more than one task depends on it or when getting it wrong breaks a later task: interfaces and signatures, data shapes, ordering, naming, placement. A choice local to one task stays in that task's Scope. Never leave a design choice for the executor to make: settle it in **Decisions**, or in the brief, or ask the user in a batched authoring round — not as a per-task execution gate unless it truly blocks only that task. Tasks cite decisions by ID.
+**Decisions.** Put a choice in `## Decisions` (ID `D1`, `D2`, …) when more than one task depends on it or when getting it wrong breaks a later task: interfaces and signatures, data shapes, ordering, naming, placement. A choice local to one task stays in that task's Scope. Never leave a design choice for the executor to make: settle it in **Decisions**, or in the brief, or ask the user in a batched authoring round — not as a per-task execution gate unless it truly blocks only that task. A key-impact choice found while authoring is asked and recorded in the brief first (**Brief entry gate**). Tasks cite decisions by ID.
 
 **Scout tasks.** When later work depends on discovery (inventory, gap analysis, API survey), add a report-only scout task (lowest tier per the task-to-tier mapping) whose `Notes out` is a file under `notes/`, and have the later tasks list it in `Notes in`. Place the scout earlier in **Implementation order**. A scout task never also implements. Discovery done while authoring goes to `notes/` too, and tasks reference it in `Notes in`.
 
@@ -259,7 +271,7 @@ Complete manifest — every file to consult during this initiative. Group by kin
 | File | Purpose |
 |------|---------|
 | `.local/<slug>-plan.md` | Main plan (entry point for sequential-implementation) |
-| `.local/<slug>/brief.md` | Plan brief from propose-plan; locked decisions and rationale |
+| `.local/<slug>/brief.md` | Approved plan brief from propose-plan; main goal, non-goals, locked decisions and rationale |
 | `.local/<slug>/architecture.md` | Target layout, file inventory, retirement manifest |
 | `.local/<slug>/notes/<name>.md` | Scout findings and analysis recommendations (list every note) |
 | `.local/<slug>/tasks/<id>.md` | Per-task files (list every task file) |
@@ -441,11 +453,11 @@ Omit a References line that has no entries. The `Decisions` line holds only comm
 
 ## Workflow (new plan)
 
-1. Confirm project root, scope, constraints and the brief (if any); read `check-plan`'s SKILL.md.
+1. Run the **Judgement gate** and the **Brief entry gate**; confirm project root and read `check-plan`'s SKILL.md.
 2. Check `project-best-practices`; map open work to **Conventions coverage** refs.
 3. Spawn scouts by area at the lowest tier per the task-to-tier mapping; each writes only its own notes file under `.local/<slug>/notes/` (named in its authorization block) and returns a short summary.
-4. Spawn the `senior` author (see **Execution**) with the notes and brief: it drafts phases, small tasks, **Decisions**, scout tasks and Agents (lowest fitting tier per the task-to-tier mapping), and returns proposals for any `principal` Agent.
-5. Relay batched questions and Agent proposals with `{{tool:ask-user}}` (see **User-facing wording**); record agreed Agents in the task rows and **Agent approvals**; re-spawn the author with the answers.
+4. Spawn the `senior` author (see **Execution**) with the notes and brief: it drafts phases, small tasks, **Decisions**, scout tasks and Agents (lowest fitting tier per the task-to-tier mapping), returns proposals for any `principal` Agent, and returns key-impact questions the brief does not settle.
+5. Relay batched questions and Agent proposals with `{{tool:ask-user}}` (see **User-facing wording**); record key-impact answers in the brief's decision log (`junior`), agreed Agents in the task rows and **Agent approvals**; re-spawn the author with the answers.
 6. The author creates `.local/<slug>/` (`tasks/`, `notes/`), the task files, then `.local/<slug>-plan.md` last.
 7. **Audit:** spawn `{{tool:spawn-agent}}({{agent:senior}})` as a read-only auditor given `{{path:skills}}/check-plan/SKILL.md` and the plan path; it returns the `check-plan` report. If not `READY`, re-spawn the author with the complete Findings table (every fail and warn row) so it fixes all of them in one pass, and repeat until `READY`. If the same failure recurs unchanged with no progress, stop and explain the blocker rather than looping; ask only for genuinely user-dependent decisions or authorization.
 8. Tell the user the plan path and `{{tool:skill-prefix}}sequential-implementation <plan-path>` for a fresh chat.
@@ -473,6 +485,8 @@ Omit a References line that has no entries. The `Decisions` line holds only comm
 - Duplicate `check-plan`'s checklist in the plan or in this skill; mark ready without a `READY` audit.
 - Assign `principal` without a recorded user approval, or rewrite a completed task during a replan.
 - Leave a design choice for the executor, or a cross-task choice outside **Decisions**.
+- Author plan text from a brief that is not `approved`, or on a main thread that is not on a judgement tier.
+- Settle a key-impact choice, or a contradiction with the brief's goal, non-goals or locked decisions, without asking the user.
 - Merge investigation and implementation; put discovery in a task body instead of a scout task with `Notes out`.
 - Leave `✅ Complete` IDs in **Implementation order**, or a handoff saying "start at 1.1" when only `8.1` is open.
 - Leave implementation-relevant files unlisted in **Context references**, or use "to update" purposes for finished work.

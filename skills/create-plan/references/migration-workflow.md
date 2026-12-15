@@ -2,13 +2,13 @@
 
 Loaded by `create-plan` for a website/page-group migration (routes or domains from a reference repo to the target monorepo, blocks/components/page types, or a follow-on child plan such as parity, gaps, CMS seed). Not for one-line fixes, parity-only passes on an agreed architecture (`improve-parity` + existing plan), or harness edits.
 
-**Upstream:** analysis + user agreement → **downstream:** a `create-plan` plan file + `.local/<slug>/` artifacts (`brief.md` when `propose-plan` ran, `notes/`).
+**Upstream:** analysis + user agreement → **downstream:** a `create-plan` plan file + `.local/<slug>/` artifacts (approved `brief.md`, `notes/`).
 
 **Gate:** do **not** write any `.local/*-plan.md` until the user explicitly agrees the proposed solution (Phase 3).
 
 ## Execution
 
-Phases 1 and 2 run as a `senior` that spawns `staff` (advisory only); Phase 4 follows `create-plan` § Execution (scouts write to `notes/`, `senior` authors, then the `check-plan` audit). Phase 3 is the supervisor's: it presents the Phase 2 proposal, iterates with `{{tool:ask-user}}`, and spawns `senior` for Phase 4 only after explicit agreement, passing the locked summary. Track the phase in chat.
+The `create-plan` **Judgement gate** applies before Phase 1. Phases 1 and 2 run as a `senior` that returns `needs upgrade: staff - <reason>` for any key analysis, and the main thread spawns `staff` (advisory only) under the **Planning-process exception**; Phase 4 follows `create-plan` § Execution (scouts write to `notes/`, `senior` authors, then the `check-plan` audit). Phase 3 is the supervisor's: it presents the Phase 2 proposal, iterates with `{{tool:ask-user}}`, and spawns `senior` for Phase 4 only after explicit agreement, passing the locked summary. Phase 4 also requires the approved brief (**Brief entry gate**): when the agreed summary has no approved brief, run the **Intake** phase of `propose-plan` on it first. Track the phase in chat.
 
 ## Required skills (load before Phase 1)
 

@@ -1,6 +1,6 @@
 ---
 name: assess-scope
-description: "Analyze an existing feature or code scope across aspects (architecture, data, UX, UI, performance, security and others) and levels (product and system shape, architecture, design detail), report evidence-backed findings and, where warranted, propose improvements. Fully read-only: writes no files, everything is delivered in chat; findings and agreed improvements are consumed by create-plan from the conversation. Use when the user asks to assess, audit, analyze or evaluate an existing feature or module, find what to improve in it, or review its design rather than a diff."
+description: "Analyze an existing feature or code scope across aspects (architecture, data, UX, UI, performance, security and others) and levels (product and system shape, architecture, design detail), report evidence-backed findings and, where warranted, propose improvements. Fully read-only: writes no files, everything is delivered in chat; findings and agreed improvements are consumed by the Intake phase of `propose-plan` from the conversation. Use when the user asks to assess, audit, analyze or evaluate an existing feature or module, find what to improve in it, or review its design rather than a diff."
 ---
 
 # Assess scope
@@ -9,7 +9,7 @@ description: "Analyze an existing feature or code scope across aspects (architec
 
 **Delegation:** mandatory **base** rule is the single source of truth for spawn policy, advisory authorization, tiers, levels, and scout behaviour; this skill does not restate it.
 
-Turn an existing scope into a **findings report**: the as-built picture recovered first, then every aspect assessed level by level, each finding backed by evidence, improvements proposed only where warranted. **Read-only guarantee:** the assessment creates, edits or deletes no file anywhere, notes included. All communication happens in chat and all context stays in the chat history. Fixes are handed to `create-plan`, which takes the findings and agreements from the conversation.
+Turn an existing scope into a **findings report**: the as-built picture recovered first, then every aspect assessed level by level, each finding backed by evidence, improvements proposed only where warranted. **Read-only guarantee:** the assessment creates, edits or deletes no file anywhere, notes included. All communication happens in chat and all context stays in the chat history. Fixes are handed to the **Intake** phase of `propose-plan`, which produces an approved brief, then `create-plan`, which takes the findings and agreements from the conversation.
 
 Not a diff-focused review and not `propose-plan` (greenfield decisions).
 
@@ -94,9 +94,9 @@ Gather requests: <what is missing>
 ### 6. Handoff
 
 1. Report status is `approved`.
-2. When improvements were agreed, present the agreed-improvements summary in chat in the `propose-plan` brief structure (Plan brief format section there): Goal and scope from the assessment, a Level map, a Decision log with a Level column (one row per agreed improvement, Source `user` or `proposed-confirmed`) and the supporting finding ids and evidence.
-3. Subagents cannot persist anything, so the supervisor keeps findings and agreed decisions complete and self-contained in chat: title [id], level, aspect, severity, evidence `file:line`, agreed direction. `create-plan` consumes them from the conversation.
-4. On request or when improvements were agreed, point the user to `create-plan`, which takes the findings and agreements from this conversation as locked decisions. This skill does not invoke it. Without agreed improvements, stop after the report.
+2. When improvements were agreed, present the agreed-improvements summary in chat in the `propose-plan` brief structure (Plan brief format section there): a draft Main goal and non-goals from the assessment's scope and trigger for the user to confirm, a Level map, a Decision log with a Level column (one row per agreed improvement, Source `user`, or `proposed-confirmed` only for a purely local choice the user confirmed) and the supporting finding ids and evidence.
+3. Subagents cannot persist anything, so the supervisor keeps findings and agreed decisions complete and self-contained in chat: title [id], level, aspect, severity, evidence `file:line`, agreed direction. The **Intake** phase of `propose-plan` consumes them from the conversation.
+4. On request or when improvements were agreed, point the user to the **Intake** phase of `propose-plan`; `create-plan` follows only once that brief is `approved`. This skill does not invoke either. Without agreed improvements, stop after the report.
 
 ## Report format
 

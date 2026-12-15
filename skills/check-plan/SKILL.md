@@ -1,6 +1,6 @@
 ---
 name: check-plan
-description: Single owner of plan readiness rules, used by create-plan (authoring audit) and sequential-implementation (pre-flight). Verifies an implementation plan is handoff-ready for sequential-implementation in a fresh chat — structure, Decisions and Change log sections, open-only implementation order, linked task and note files, small tasks with acceptance checks and bounded scope, agents (principal user-agreed), autonomy/scope when claimed. Invoke with the plan file path. Read-only audit; use create-plan to fix gaps.
+description: Single owner of plan readiness rules, used by create-plan (authoring audit) and sequential-implementation (pre-flight). Verifies an implementation plan is handoff-ready for sequential-implementation in a fresh chat — structure, Decisions and Change log sections, approved brief link and traceability, open-only implementation order, linked task and note files, small tasks with acceptance checks and bounded scope, agents (principal user-agreed), autonomy/scope when claimed. Invoke with the plan file path. Read-only audit; use create-plan to fix gaps.
 ---
 
 # Check plan
@@ -30,7 +30,7 @@ Resolve the path relative to a workspace root when not absolute. If no path is g
 1. **Read** the plan file end-to-end.
 2. **Resolve project root** from the `**Project root:**` line, or the parent of `.local/` if missing (flag fail).
 3. **Run the mechanical script** `scripts/check_plan_mechanical.py <plan-path>` (in this skill's directory; python3, standard library only; when python3 or the script is unavailable, run the checks it covers by hand). It prints `CHECK | LOCATION | MESSAGE` per finding and exits 1 when it prints any line, including `PARSE`. It covers A5, A6, A7, A8, B1, B4, C9, C10 and C11; every line it prints is a finding to carry into the report, enriched with the check name and task or decision title before user-facing output, and a `PARSE` line (a format it could not parse reliably) must be checked by hand.
-4. **Run every other check** in § Checklist and **record every finding**. Verify on disk where applicable: open and read the linked files, do not assume. The audit never stops at the first failing check: all checks run, over every task, before the report is emitted.
+4. **Run every other check** in § Checklist and **record every finding**. Verify on disk where applicable: open and read the linked files, do not assume. The § G — Approved brief (G1–G4) checks are manual: read the approved brief and compare it with the plan and tasks. The audit never stops at the first failing check: all checks run, over every task, before the report is emitted.
 5. **Emit report** (§ Output format) once, after all checks have run, with every finding in one table.
 6. **Verdict:** `READY` only if every applicable check passes (zero **fail**). Warnings do not block `READY` but must be listed.
 
@@ -151,6 +151,17 @@ Inspect existing task files, handoffs, maintenance, approvals, open questions an
 | E2 | **Task-relevant references** | When `project-best-practices` exists and its router names references per task type: for each task type in the plan, the matching `.agents/skills/project-best-practices/references/<topic>.md` is in **Context references** or handoff; skip when it names none |
 | E3 | **Sibling skills** | When the project-best-practices router names sibling skills for a task type present in the plan: those skills are in **Context references** or handoff |
 | E4 | **code user rule** | Open tasks edit source: **Fresh chat handoff** requires the **code** user rule checklist before marking tasks done |
+
+### G — Approved brief (mandatory)
+
+The brief is the `propose-plan` output at `.local/<slug>/brief.md`: its main goal and non-goals, success criteria, and decision log. Key-impact has the meaning given in `propose-plan`.
+
+| ID | Check | Pass when |
+| --- | --- | --- |
+| G1 | **Approved brief linked** | Context references link `.local/<slug>/brief.md`; the file exists, has frontmatter `status: approved`, and has the `## Main goal and non-goals` and `## Decision log` sections |
+| G2 | **Brief goal trace** | Each open task's Goal serves the brief's main goal or one of its success criteria, or cites a Decisions row that restates a brief decision-log entry; a task that traces to neither fails |
+| G3 | **Brief non-goals** | No open task's Goal, In scope or Acceptance delivers or requires a brief non-goal, and no phase name does |
+| G4 | **Decisions agree with brief** | No Decisions row contradicts a brief decision-log entry; every Decisions row that settles a key-impact choice has a brief decision-log row, so the choice was asked and recorded first; every Decisions row that settles a purely local choice made while authoring has a decision-log row with Source `proposed` or `proposed-confirmed`, and no key-impact choice has Source `proposed` |
 
 ## Output format
 
