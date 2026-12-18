@@ -99,7 +99,7 @@ Investigation-only work is a separate report-only scout task (lowest tier per th
 - Mapping overlay: `.local/<slug>/parity-mapping.md` (if present)
 ```
 
-**Before `status: ready`:** satisfy every check in `check-plan` (run as the final audit per `create-plan`), plus:
+**Before `status: ready`:** satisfy every check in `check-plan` (run as the final full audit, `check-plan` § Audit modes), plus:
 
 | Check | Pass when |
 | --- | --- |

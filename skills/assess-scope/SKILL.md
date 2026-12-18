@@ -35,6 +35,7 @@ Tier selection, gather/think splitting, parallelism and spawning follow **base**
 - Brief upkeep does not apply (no files are written).
 - Gather means reading the as-built code, docs and tests; think means judging it against the aspect and level.
 - Subagents return **findings** in the format below and **draft questions** (decision, context, options, recommendation); they never ask the user.
+- `assess-scope` is not covered by the **Planning-process exception** (`delegation` skill): the main thread spawns no `staff` or `principal` for this process. Senior sub-supervisors spawn `staff` under the **Strategic exception**; `principal` needs user approval per base **Spawning and approval**, routed through the supervisor.
 
 ## Phases
 
@@ -54,17 +55,17 @@ Tier selection, gather/think splitting, parallelism and spawning follow **base**
 
 1. Take candidate aspects from the catalogue and the as-built picture.
 2. Drop untouched aspects with a one-line reason; set importance, complexity, tier and dependencies for the rest.
-3. Confirm the list (drops, importance, tiers) with one `ask-questions` question; recommended option: proceed as listed.
+3. Settle importance, complexity and tiers without asking. Ask only a drop that changes the assessed goal or scope boundary (key impact), with one `ask-questions` question, recommended option first.
 
 ### 4. Assessment per level
 
 Repeat per level, top-down.
 
 1. Spawn `junior` gather tasks for the level's aspects in parallel (extra evidence beyond the as-built picture only).
-2. Spawn a `senior` sub-supervisor for the level's thinking wave. It spawns one `staff` thinker per aspect with items at this level (parallel where independent), passing: scope, project root, as-built picture, fact sheets, findings and decisions from higher levels, the aspect's scope limited to this level. A `minor` aspect is folded into the closest related aspect's thinker.
-3. Each thinker returns findings in the **finding format** below. A finding with no problem is not reported; a problem with one clearly dominant improvement records it as **proposed**, not asked.
+2. Spawn a `senior` sub-supervisor for the level's thinking wave. Its prompt must explicitly grant the **Strategic exception** (`delegation` skill); without that grant the senior returns `needs upgrade` instead of spawning `staff`. It spawns one `staff` thinker per aspect with items at this level (parallel where independent), passing: scope, project root, as-built picture, fact sheets, findings and decisions from higher levels, the aspect's scope limited to this level. A `minor` aspect is folded into the closest related aspect's thinker.
+3. Each thinker returns findings in the **finding format** below. A finding with no problem is not reported. Key impact and implementation detail follow `propose-plan` **Levels and aspects**: a key-impact improvement goes to phase 4 step 5 as a question, even when one direction looks dominant; an implementation-detail improvement is recorded as **advised** with its reason and listed in the report, not asked; when its directions are of similar value, the level's senior sub-supervisor obtains a `staff` second opinion (**Strategic exception**) and the chosen direction is recorded as **advised** with its reason.
 4. A new aspect reported by a thinker goes through phase 3 step 2 and is assessed at its levels.
-5. Genuine forks in the improvement direction (directions of similar value) are asked with `ask-questions` following the `propose-plan` rules: one level at a time, aspect by aspect, upstream first, up to 4 related questions per call, a recommended option listed first with its reason. Level 3 improvements default to proposed.
+5. Key-impact improvements, and forks in the improvement direction (directions of similar value) that are key impact, are asked with `ask-questions`: one batched round per level, upstream aspects first, following `propose-plan` § Ask-questions rounds, up to 4 related questions per call, a recommended option listed first with its reason.
 6. After each round, the supervisor restates the answers in chat as agreed decisions. An answer that changes a downstream finding or a level assignment re-spawns the affected thinkers.
 
 Finding format returned by a thinker:
@@ -88,19 +89,19 @@ Gather requests: <what is missing>
 ### 5. Consolidation
 
 1. Spawn `senior` to merge findings into the report content and run a consistency pass: duplicates, contradictions, findings without evidence, severity ranking, uncovered aspects, open questions left.
-2. Spawn a `senior` sub-supervisor (granted the sub-supervisor exception) that spawns a `staff` reviewer for the consolidated report against the checklist below. The reviewer is level 3 and returns `needs upgrade: principal - <reason>` only for a specific critical, high-impact decision in the scope; the sub-supervisor obtains user approval (`propose-plan` Roles) before spawning `principal`, never because the scope is large. Its findings go back through phase 4.
+2. Spawn a `senior` sub-supervisor whose prompt explicitly grants the **Strategic exception** (`delegation` skill); without that grant it returns `needs upgrade` instead of spawning `staff`. It spawns a `staff` reviewer for the consolidated report against the checklist below. The reviewer is level 3 and returns `needs upgrade: principal - <reason>` only for a specific critical, high-impact decision in the scope; the sub-supervisor obtains user approval through the supervisor (base **Spawning and approval**) before spawning `principal`, never because the scope is large. Its findings go back through phase 4.
 3. Present the findings report in chat, with a short summary of the main findings and agreed improvements. Wait for approval or changes.
 
 ### 6. Handoff
 
 1. Report status is `approved`.
-2. When improvements were agreed, present the agreed-improvements summary in chat in the `propose-plan` brief structure (Plan brief format section there): a draft Main goal and non-goals from the assessment's scope and trigger for the user to confirm, a Level map, a Decision log with a Level column (one row per agreed improvement, Source `user`, or `proposed-confirmed` only for a purely local choice the user confirmed) and the supporting finding ids and evidence.
+2. When improvements were agreed, present the agreed-improvements summary in chat in the `propose-plan` brief structure (Plan brief format section there): a draft Main goal and non-goals from the assessment's scope and trigger for the user to confirm, a Level map, a Decision log with a Level column (one row per agreed improvement; Source `user` for a user-decided improvement, `advised` for an implementation-detail improvement settled without asking the user; a key-impact improvement is never `advised`) and the supporting finding ids and evidence.
 3. Subagents cannot persist anything, so the supervisor keeps findings and agreed decisions complete and self-contained in chat: title [id], level, aspect, severity, evidence `file:line`, agreed direction. The **Intake** phase of `propose-plan` consumes them from the conversation.
 4. On request or when improvements were agreed, point the user to the **Intake** phase of `propose-plan`; `create-plan` follows only once that brief is `approved`. This skill does not invoke either. Without agreed improvements, stop after the report.
 
 ## Report format
 
-Delivered as chat messages only; no file is written. Findings and directions are named by title, with the ID in brackets as extra.
+Delivered as chat messages only; no file is written. Findings and directions are named by title, with the ID in brackets as extra. Agreed improvements list user-decided rows (Source `user`) and implementation-detail rows (Source `advised`); key-impact improvements appear only as user-decided rows.
 
 ```markdown
 # <Scope title>
@@ -143,11 +144,12 @@ Before status `approved`:
 - The as-built picture was recovered before any judgment.
 - Every kept aspect is assessed at each of its levels or has a stated no-finding reason.
 - Every finding has a level, severity and `file:line` evidence, and was assessed after the level above.
-- Every proposed improvement has effort and risk and answers a stated impact.
-- No open direction of similar value remains; every user question had a recommendation and a recorded answer.
+- Every improvement has effort and risk and answers a stated impact.
+- No open direction of similar value remains; every user question had a recommendation and a recorded answer; no key-impact improvement is recorded as advised.
 - No duplicate or contradictory findings; severities ranked consistently.
 - No file was created, edited or deleted anywhere.
 - Findings and agreed decisions are complete and self-contained in chat.
+- Every related finding is reported with its severity; an issue unrelated to the scope is a draft non-goal with its reason in the Handoff, never dropped silently.
 
 ## Spawning
 
@@ -165,6 +167,7 @@ Prompts follow `propose-plan` Spawning, plus:
 - A finding without `file:line` evidence.
 - Asking lower-level questions before the level above is settled.
 - Proposing improvements for non-issues, or reporting style preferences as findings.
+- Recording a key-impact improvement as advised instead of asking it.
 - Asking a question without a recommendation, or one whose options are not of similar value.
 - Invoking `create-plan` from this skill, or pointing to it before the report is `approved`.
 - Leaving findings or agreed decisions incomplete in chat.

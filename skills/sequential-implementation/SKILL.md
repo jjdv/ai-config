@@ -36,8 +36,8 @@ A plan task is small: one goal, bounded scope, acceptance check or verification 
 
 ## Pre-flight (file plans)
 
-1. Spawn a read-only `senior` subagent given the path of `check-plan`'s SKILL.md and the plan path; it returns the audit report.
-2. Start only on verdict `READY`. On `NOT READY`, automatically enter **Replan flow** with the complete findings, then re-audit; repair within the original goal, scope and approved Decisions needs no extra proceed approval. On `COMPLETE`, report that nothing is left to run.
+1. Spawn a read-only `senior` subagent given the path of `check-plan`'s SKILL.md and the plan path; it returns the audit report. A fresh chat has no prior **Findings** table, so this is a full audit (`check-plan` § Audit modes).
+2. Start only on verdict `READY`. On `NOT READY`, automatically enter **Replan flow** with the fail findings (warn findings queue for the next replan pass, `check-plan` § Audit modes, Triage), then re-audit; repair that stays within the original goal and scope and reverses no Decisions row, whatever its Source, needs no extra proceed approval. On `COMPLETE`, report that nothing is left to run.
 3. Flag ⏸ blocked tasks to the user before delegating (name each task by title; say what blocks it and what you need from the user, per **User actions** below when input is required).
 4. **Plan anchoring (mandatory):** Record the absolute **Plan path** (this plan file) and **Project root** from the plan's `**Project root:**` line. Keep both for the whole run; every task spawn repeats them in the task prompt. On **continue** or a new turn, re-read the anchored plan path from the user's message or the last run — never infer a plan from a bare task id.
 5. Check whether `<project-root>/.agents/skills/project-best-practices/SKILL.md` exists (it governs the Conventions block below).
@@ -47,10 +47,10 @@ A plan task is small: one goal, bounded scope, acceptance check or verification 
 Repeat until a stop condition applies:
 
 1. **Pick** the first runnable task in **Implementation order**.
-2. **Read** its plan row and task file, the **Decisions** it references and the notes in its `Notes in`.
+2. **Re-read** the plan's **Goal and non-goals** and the full **Decisions** table, then its plan row, its task file (its `Decisions` line names the Decisions to cite) and the notes in its `Notes in`.
 3. **Write the spec** per **Delegation**: files, exact change, interfaces, out of scope, verification command, only the context needed. For **user-facing surfaces** (UI or CLI), require the task's Agent to run **`internal-ux-pass`** (internal pass before the first product edit) and name that skill in the spawn spec. If you cannot write a spec the task's Agent can execute, it is a plan issue: go to **Replan flow**.
 4. **Spawn** the task's Agent with the prompt below (complete the **Supervisor spawn checklist** first).
-5. **Verify** deliverables: paths touched, verification command result, diff free of redundant comments (have them removed), drive-by churn and rule violations; when `project-best-practices` exists, compliance with it; when source files changed, the **code** user rule checklist; when the task scope or diff matches **`documentation`** **Do persist**, updated doc paths or explicit **N/A** with reason per **Post-change sync (mandatory)**.
+5. **Verify** deliverables: paths touched, verification command result, diff free of redundant comments (have them removed), drive-by churn, rule violations, and the diff checked against the full **Decisions** table (cited or not) and the **non-goals**; when `project-best-practices` exists, compliance with it; when source files changed, the **code** user rule checklist; when the task scope or diff matches **`documentation`** **Do persist**, updated doc paths or explicit **N/A** with reason per **Post-change sync (mandatory)**.
 6. **Update the plan** (Progress tracking), then decide the next action (After a task).
 
 Sequential only: one task at a time unless the user explicitly requests parallel runs. Only the supervisor edits the plan; subagents never do.
@@ -63,7 +63,7 @@ Sequential only: one task at a time unless the user explicitly requests parallel
 
 Applies to **every** spawn in this run — implementation agents, read-only scouts, plan-progress bookkeeping, and operator runbook extractors — not only the task's recorded **Agent**.
 
-Before every spawn, confirm the prompt includes: absolute **Plan path** (when this run is plan-anchored); absolute **Task file** when executing a plan task (`tasks/<id>.md` under the plan's directory); **Allowed read/write roots** from the task or plan **Project root** (plus any secondary repo the task names); the **Forbidden** scope line; and a **qualified task id** when relevant (plan title or slug plus id, e.g. `infra-iaasw-split task 12.1` — never bare `12.1`).
+Before every spawn, confirm the prompt includes: absolute **Plan path** (when this run is plan-anchored); absolute **Task file** when executing a plan task (`tasks/<id>.md` under the plan's directory); **Allowed read/write roots** from the task or plan **Project root** (plus any secondary repo the task names); the **Forbidden** scope line; and a **qualified task id** when relevant (plan title or slug plus id, e.g. `infra-iaasw-split task 12.1` — never bare `12.1`); for a spawn that carries a spec, the spec traces to the plan's goal and states the cited Decisions.
 
 **Never** spawn plan-progress bookkeeping in parallel with the next implementation task. Finish or abort the bookkeeping spawn, update the plan, then spawn the next task.
 
@@ -80,18 +80,20 @@ Allowed read/write roots:
 - /absolute/path/to/project-root
 - <other roots the task allows, omit line when none>
 Forbidden: do not read, write, search, or glob outside allowed roots; do not discover plans by task id alone; do not search parent directories (e.g. ~/Projects/Development) for plans or task ids
-Goal: <one outcome>
+Goal: <one outcome, and the part of the plan's main goal it serves>
+Non-goals: <the plan's non-goals, copied from its Goal and non-goals section>
+Decisions: <each cited Decision: ID, Decision and its Reason; `none` when the task cites none>
 Spec: <the run-time spec: files, exact change, interfaces, out of scope>
 UX: <when user-facing surfaces (UI or CLI): load internal-ux-pass; complete internal pass before first product edit; omit line when not user-facing>
 Verification: <command and expected result>
 Notes in: <paths to note files the task reads, omit when none>
 Notes out: <paths the task must write, omit when none>
-Reference: <paths to Decisions or docs the task needs, omit when none>
+Reference: <paths to docs the task needs, omit when none>
 Conventions: <only when project-best-practices exists: read `.agents/skills/project-best-practices/SKILL.md` first, then the task-relevant `references/` and `docs/` paths from the plan's Context references; write all code in compliance with it. For source edits also apply the **code** user rule checklist (intention-revealing names, small units, KISS/DRY, project conventions) before finishing>
 Context: <`.context/` paths the plan lists, omit when none>
 Comments: add no comments or doc comments unless the spec requires them; none that restate the code.
 Naming: in Return to the supervisor, name sections, tasks, findings and decisions by title; include the plan id in brackets when it helps cross-reference — never id alone without a title. The supervisor relays to the user by title per **User-facing reports** above.
-Return: summary, paths touched, verification result, blockers; or `needs upgrade: <tier> - <reason>`; or `needs split: <subtasks, each with suggested tier>`; or `question: <question>`; or `plan issue: <description>`
+Return: summary, paths touched, verification result, blockers; or `needs upgrade: <tier> - <reason>`; or `needs split: <subtasks, each with suggested tier>`; or `question: <question>` (only for a key-impact choice the user must decide, per `propose-plan` § Levels and aspects); or `plan issue: <description naming the Decision or goal item>`. If the task would contradict any Decisions row, whatever its Source, cited or not, or the goal or a non-goal, touches a Decisions row it does not cite, or needs an undecided choice, stop without implementing the affected part and return `plan issue:` naming that Decision or goal item; never reverse any Decisions row, whatever its Source, or change the goal.
 Do not update the plan; the supervisor does (including from user-reported results in chat).
 
 ## Authorization
@@ -112,7 +114,7 @@ Use the recorded Agent; escalation per **Delegation** step 4 may select the lowe
 - `needs upgrade: <tier> - <reason>`: handle per **Delegation** step 4 (a `principal` Agent needs user approval only when not already covered by the plan's recorded **Agent approvals**, and only for a criterion in the task-to-tier mapping, never for size: an oversized task is split instead). When approval is missing, request it with **User actions** (what to approve and why). On approval in chat, apply **User-reported results** (write **Agent approvals** in the plan); do not ask the user to edit the plan.
 - `needs split: <subtasks>`: the task is oversized; **Replan flow**.
 - `plan issue: <description>`: **Replan flow**.
-- `question: <question>`: relay per **Delegation**, worded per the **ask-questions** skill; name the task by title (optional id in brackets only to disambiguate). Give the user **User actions** steps to answer. Mark the task `⏸ Blocked` with the question in **Open questions** until answered; on the user's chat reply, apply **User-reported results** and resume with the answer in the spec.
+- `question: <question>`: relay per **Delegation**, worded per the **ask-questions** skill; name the task by title (optional id in brackets only to disambiguate). Give the user **User actions** steps to answer. Mark the task `⏸ Blocked` with the question in **Open questions** until answered; on the user's chat reply, apply **User-reported results** and resume with the answer in the spec. Relay only a key-impact question; an implementation-detail gap that a task returns as `question:` is handled as `plan issue:` and settled through the Replan flow (an **advised** Decision, or `needs upgrade: staff` per `create-plan` § Brief entry gate), never asked.
 
 ### Resume / replace (mis-scoped subagent)
 
@@ -122,11 +124,11 @@ After a mis-scoped subagent (wrong repo, workspace-wide search, or task id witho
 
 Triggered by a `plan issue:` result, an oversized task, a task whose spec cannot be written, or a task needing a follow-up spawn for the same ID.
 
-1. Suspend affected delegations. Spawn a `senior` replan agent that follows `create-plan`'s replan mode, given the plan path and the issue.
-2. Re-run the `check-plan` audit (Pre-flight step 1); repair remaining findings automatically within the replan limits and resume only on `READY`. If an unchanged failure repeats with no progress, stop and explain the concrete blocker instead of looping.
+1. Suspend affected delegations. Spawn a `senior` replan agent that follows `create-plan`'s replan mode, given the plan path, the issue and any fail findings that sent the plan here.
+2. Re-run the `check-plan` audit in delta mode (`check-plan` § Audit modes: previous **Findings** table and the replan's touched IDs); repair remaining fail findings automatically within the replan limits. Resume only on `READY`, which needs a final full audit. If an unchanged failure repeats with no progress, stop and explain the concrete blocker instead of looping. After two consecutive `NOT READY` audits of the same plan, follow **Iteration cap** in `create-plan` § Workflow (new plan), not another replan.
 3. Report the replan to the user in 1-2 lines (what changed and why, by task or decision **title**), even when no approval was needed — **unless** the next work is an operator gate; then append the full **Operator gate relay** packet in the same message. If the user must approve or act before you resume, follow **User actions** — do not send them to the plan alone.
 
-Replan limits (defined in `create-plan`): edits only unfinished tasks, within the original goal and scope, no reversal of user-approved Decisions, no `principal` assignment without recorded user approval. Anything beyond needs the user's approval before the plan changes; spell out what you need in chat per **User actions**.
+Replan limits (defined in `create-plan`): edits only unfinished tasks, within the original goal and scope, no reversal of any Decisions row, whatever its Source (reversing one needs the user), no `principal` assignment without recorded user approval. Anything beyond needs the user's approval before the plan changes; spell out what you need in chat per **User actions**. A key-impact question a replan finds goes back to the brief (`create-plan` § Design-complete gate) and is asked there before the plan changes.
 
 ## Progress tracking
 
@@ -200,7 +202,7 @@ Apply in order, from the result alone:
 1. **Pause affected work** when user input is required per the plan's § **User escalation required** (including an upgrade needing approval not already recorded), operator gate per **Operator gate relay**, or a question is relayed. Name the task by title (**User-facing reports**). Tell the user exactly what to do per **User actions** (concrete approval wording, operator **Steps**, or answer shape when you know it — not "update the plan" alone). On their next chat message that supplies it, **User-reported results** then continue at step 2 or 3 as appropriate.
 2. **Escalate or follow up** per **Delegation** step 4 for a failed task (never retried at the same tier) or `needs upgrade`; run a follow-up for the same task only for lint or typecheck fixes; a follow-up beyond that is a plan issue (**Replan flow**).
 3. **Next task**: otherwise delegate the next open task immediately; when none remains, go to step 4.
-4. **Final review**: spawn one `senior` subagent (level 2, read-only, with an Authorization block) to review the combined diff of the run against the plan's Decisions, Conventions, and **project documentation set** consistency (agent `references/`, `docs/`, package READMEs — not code-vs-conventions alone); it returns findings only. Fix accepted findings per step 2, then report.
+4. **Final review**: spawn one `senior` subagent (level 2, read-only, with an Authorization block) to review the combined diff of the run against the plan's Decisions, Conventions, and **project documentation set** consistency (agent `references/`, `docs/`, package READMEs — not code-vs-conventions alone), and check the delivered result against the main goal and non-goals; it returns findings only. Fix accepted findings per step 2, then report.
 
 ### Stop conditions
 

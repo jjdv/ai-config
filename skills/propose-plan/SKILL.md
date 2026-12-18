@@ -25,9 +25,11 @@ Asking by level:
 | --- | --- |
 | 1. Product and system shape | Ask every key-impact decision |
 | 2. Architecture | Ask every key-impact decision |
-| 3. Design detail | Ask every key-impact decision; purely local choices may be recorded as **proposed** |
+| 3. Design detail | Ask every key-impact decision; implementation details are not asked |
 
-**Key impact** means a choice that changes feature behaviour, performance, UX/DX, security or another key aspect. Key-impact choices always go to `ask-questions`, recommended option first with its reason, even when one direction looks dominant. Only purely local choices with one clearly dominant direction may be recorded as **proposed**, listed for confirmation.
+The two classes apply at every level. **Key impact** means a choice that changes feature behaviour, performance, UX/DX, security, a success criterion, a constraint or another key aspect. **Implementation detail** is any other choice: how the agreed design is built, such as naming, module placement, helper choice or data-access shape within an agreed model. Test: if another option could change the main goal, a non-goal, the behaviour the user sees or a key aspect, it is key impact; when unsure, it is key impact.
+
+Key-impact choices always go to `ask-questions`, recommended option first with its reason, even when one direction looks dominant, and are never recorded as `advised`. Implementation details are not asked: one with a clearly dominant direction is recorded as `advised` with its reason; one that needs a second opinion is decided by the aspect's `staff` thinker in phase 4 and recorded as `advised`.
 
 ## Roles
 
@@ -37,7 +39,7 @@ Asking by level:
 | `junior` | Pure lookups and fact sheets from the codebase, docs and the internet; brief file upkeep and decision log from a decision-complete spec |
 | `standard` | Survey or shallow scan that needs synthesis; bounded brief sections within a given structure |
 | `senior` | Consolidation of the brief (phase 6 step 1) and brief consistency; never spawns `staff` or `principal` |
-| `staff` | Key thinking and proposals (thinkers and the phase 6 reviewer), spawned by the main thread under the **Planning-process exception**; no product implementation |
+| `staff` | Key thinking, proposals and second opinions on implementation details (thinkers and the phase 6 reviewer), spawned by the main thread under the **Planning-process exception**; no product implementation |
 | `principal` | Advisory only for highest-complexity slices, spawned by the main thread under the **Planning-process exception**; no product implementation |
 
 Subagents cannot ask the user: they return **draft questions** (decision, context, options, recommendation). The main thread asks them and relays answers in the next spawn. A `needs upgrade` return from a `senior` goes to the main thread, which makes the spawn.
@@ -82,13 +84,14 @@ Look for parallel work at every phase, then decide per set of tasks:
 2. Spawn one `standard` to survey the project context (conventions, existing architecture, relevant code, prior decisions) and return a fact sheet with proposed `<slug>`.
 3. Draft the main goal and non-goals from the idea and ask the user to confirm or change them with `ask-questions` (recommended option first, with its reason). Ask other questions only when they block decomposition (success criteria, hard constraints).
 4. Record the confirmed main goal and non-goals as the brief's first section (junior upkeep, status `draft`).
+5. Re-entry from `create-plan` (its **Design-complete gate**): when a plan audit or replan returns a key-impact question, set the brief to `draft`, look up the decision's level in the level map and enter at phase 5 for that level. Phase 4 re-runs only for aspects the answer changes downstream, then phases 6 and 7 run again. Only the returned questions are asked, in that level's round.
 
 ### 2. Aspect decomposition
 
 1. Spawn `junior` (or use the fact sheet) to list candidate aspects from the catalogue in the reference.
 2. Drop aspects that the idea or the non-goals do not touch, recording each with a reason as the reference defines.
 3. For each kept aspect set importance, complexity, tier and dependencies, as the reference defines.
-4. Confirm the aspect list (drops, importance, tiers) with one `ask-questions` question before scanning; recommended option: proceed as listed.
+4. Drop aspects that the idea and its non-goals do not touch, recording each with a reason. Ask only a drop that touches the main goal or a non-goal (key impact), with one `ask-questions` question, recommended option first. Settle importance, complexity and tiers without asking.
 
 ### 3. Shallow scan and level assignment
 
@@ -98,10 +101,10 @@ Look for parallel work at every phase, then decide per set of tasks:
 
 ### 4. Proposal per level
 
-1. The main thread spawns one `staff` thinker per aspect with decisions at this level, in parallel where independent, directly under the **Planning-process exception**. Each prompt passes: idea, confirmed main goal and non-goals, project root, decisions already made, the aspect's scope limited to this level. It passes no fact sheets: the thinker gathers its own evidence.
+1. The main thread spawns one `staff` thinker per aspect with decisions at this level, in parallel where independent, directly under the **Planning-process exception**. Each prompt passes: idea, confirmed main goal and non-goals, project root, the key directions and decisions already made (locked: the thinker's judgement on implementation details works within them), the aspect's scope limited to this level. It passes no fact sheets: the thinker gathers its own evidence.
    A thinker that returns `needs upgrade: principal - <reason>` for a slice that meets the **Tier selection** criteria for `principal` makes the main thread spawn `principal` for that slice under the same exception, with no per-spawn approval; size alone never triggers it.
-2. Each thinker returns, in the **proposal format** below, the decisions at its level checked against the confirmed main goal and non-goals; a conflict is reported as a question, never decided. Each decision is either a single justified proposal or **directions of similar value** with a recommendation.
-3. Sort each decision: a key-impact decision goes to phase 5 as a question, even when one direction looks dominant; a purely local choice with one clearly dominant direction is recorded as **proposed** and listed for confirmation in phase 5.
+2. Each thinker returns, in the **proposal format** below, the decisions at its level checked against the confirmed main goal and non-goals; a conflict is reported as a question, never decided. Each decision is either a single justified proposal or **directions of similar value** with a recommendation. The thinker classifies each decision by the test in **Levels and aspects**.
+3. Sort each decision: a key-impact decision goes to phase 5 as a question, even when one direction looks dominant; an implementation detail is recorded as `advised` with its reason and is not asked.
 4. A new aspect reported by a thinker goes through phase 2 step 3 and a shallow scan (phase 3); its decisions are assigned to levels. It is handled at the current level only for decisions assigned to that level; the others are deferred to their level.
 
 Proposal format returned by a thinker:
@@ -121,21 +124,21 @@ Missing facts: <what only the user can supply, or none>
 
 ### 5. Ask-questions rounds
 
-1. Ask one level at a time, aspect by aspect within the level, upstream aspects first. Follow `ask-questions` batching: one question for a single decision, up to 4 related questions per call, unrelated decisions in separate rounds.
+1. Ask one level at a time. Each level's pass is one batched round: every open question of the pass goes to the user in the same turn, as `{{tool:ask-user}}` calls of up to 4 questions each (`ask-questions` Batching for call size). List aspects upstream first; a question whose answer depends on another open question of the pass waits for the next round at this level.
 2. Every question carries a **recommended option**, listed first and marked, with the reason it is recommended.
-3. Ask every key-impact decision with its recommended option first; confirm the level's proposed purely local choices in the level's first round.
+3. Ask every key-impact decision with its recommended option first. Implementation details are not asked.
 4. After each round, spawn `junior` to record answers in the brief's decision log. An answer that changes a downstream aspect or a level assignment re-runs the affected thinkers from the main thread, with the decision. Reopen an already-settled level only if the answer changes its decisions, and re-think downstream aspects.
-5. Repeat until the level has no open direction or open question, then return to phase 4 for the next level. After Level 3, no level has open items.
+5. Repeat the level's round only for questions that waited on an answer in the previous round, until the level has no open direction or open question; then return to phase 4 for the next level. After Level 3, no level has open items.
 
 ### 6. Consolidation
 
-1. Spawn `senior` to merge all decisions into the brief and run a consistency pass: contradictions, uncovered requirements, decisions without owner aspect, open questions left.
+1. Spawn `senior` to merge all decisions into the brief and run a consistency pass: contradictions, uncovered requirements, decisions without owner aspect, open questions left, and every item in the **Completeness checklist**, including its sweep for related issues.
 2. The main thread spawns a `staff` reviewer directly for the consolidated brief, against the goal and the checklist below. The reviewer returns `needs upgrade: principal - <reason>` only for a specific critical, high-impact decision in the idea; the main thread then spawns `principal` for that decision under the **Planning-process exception**, never because the idea is large. Its findings go back through phase 5.
 3. Present the user a short summary of the decided design and any residual risks. Wait for approval or changes.
 
 ### 7. Handoff to create-plan
 
-1. Brief status is `approved`. Brief path: `<project-root>/.local/<slug>/brief.md`.
+1. Every **Completeness checklist** item holds, then brief status is `approved`. Brief path: `<project-root>/.local/<slug>/brief.md`.
 2. Run `create-plan` with the project root, slug, brief path and the instruction to treat the brief as locked decisions: list it in Context references, keep every decision in the plan's Decisions section, and carry open items into Open questions only if the user deferred them.
 3. After `create-plan` finishes, report the plan path and the single next command.
 
@@ -174,7 +177,7 @@ Success criteria and hard constraints, measurable where possible.
 ## Decision log
 | ID | Level | Aspect | Decision | Alternatives rejected | Reason | Source |
 | --- | --- | --- | --- | --- | --- | --- |
-| D1 | 2 | data | chosen option | other options | why | user / proposed-confirmed |
+| D1 | 2 | data | chosen option | other options | why | user / advised |
 
 ## Design by aspect
 ### <aspect>
@@ -195,7 +198,7 @@ Only items the user explicitly deferred, each with owner and blocking task area.
 Fact-sheet summaries with paths and sources.
 ```
 
-Decision `Source` is `user` when the user chose; `proposed` while a purely local choice awaits confirmation, then `proposed-confirmed` once the user confirms it; a key-impact decision is never `proposed` or `proposed-confirmed`. In chat, a decision, direction or question is named by its title, with its ID in brackets only as extra (e.g. `chosen option [D1]`), never by ID alone.
+Decision `Source` is `user` when the user chose, and `advised` when an implementation detail was settled without asking the user (its reason in the Reason column). A key-impact decision is never `advised`. In chat, a decision, direction or question is named by its title, with its ID in brackets only as extra (e.g. `chosen option [D1]`), never by ID alone.
 
 ## Completeness checklist
 
@@ -209,6 +212,10 @@ Before status `approved`:
 - Security, performance and failure modes are addressed or dropped with a reason.
 - Verification covers every success criterion.
 - No contradiction between aspects.
+- Every cross-task choice (the Decisions paragraph of `create-plan` § Authoring tasks) has a decision-log row; a choice that exists only in a design section does not count.
+- No two decision-log rows contradict each other, and each **Design by aspect** section agrees with its rows.
+- Non-goals are listed explicitly in the brief's first section; an empty list is allowed only with a stated reason.
+- Every related issue raised by the idea, the scans or a thinker is covered by an aspect, a decision or a design section. An issue completely unrelated to the main goal and scope is a listed non-goal with its reason, never dropped silently or left as a TODO. An uncovered related issue returns to phase 2 (new aspect) or phase 4 (new decision).
 
 ## Spawning
 
@@ -225,7 +232,7 @@ Follow **Spawn policy** in the mandatory **base** rule.
 
 - Self-contained prompts: idea, project root, the agent's level (agents the main thread spawns are level 2; gatherers a thinker spawns are level 3), aspect scope, inputs, return format. State what is out of scope and that the agent only reads unless it is the brief writer.
 - Draft questions give a title for every referenced option, decision and item; an ID may follow in brackets, never alone.
-- Thinker prompts include the confirmed main goal and non-goals, decisions so far and the proposal format; they carry no fact sheets, and the thinker gathers its own evidence under the **Planning-process exception**.
+- Thinker prompts include the inputs listed in **Proposal per level** step 1 and the proposal format; they carry no fact sheets, and the thinker gathers its own evidence under the **Planning-process exception**.
 - Brief writer prompts include an Authorization block: project root, may write only `.local/<slug>/`, no commit.
 - Advisory spawns (`staff`, `principal`, and gather lanes on `junior`, `standard`, or `senior`): **Authorization** per **base** **Advisory spawn authorization** (advisory brief on thinker spawns).
 - Parallel spawns go in the same turn; wait for the whole wave before the next phase.
@@ -236,8 +243,12 @@ Follow **Spawn policy** in the mandatory **base** rule.
 - Gathering data in the main thread or with a high tier.
 - Asking a question without a recommendation, or one whose options are not of similar value.
 - Asking aspects in parallel rounds when a downstream answer depends on an upstream one.
-- Recording a key-impact choice as proposed instead of asking it.
+- Recording a key-impact choice as `advised` instead of asking it.
+- Asking the user about an implementation detail, or settling one that needs a second opinion without the `staff` thinker.
+- Deferring or dropping a related issue (**Completeness checklist**).
 - Settling any level before the main goal and non-goals are user-confirmed.
 - Two agents writing the brief at once.
 - Running `create-plan` before the brief is `approved`.
+- Handing a brief with a cross-task choice missing a decision-log row, or with two contradicting rows, to `create-plan` (**Completeness checklist**).
+- Answering a key-impact question found by a plan audit in the plan instead of re-entering the brief (**Intake** step 5).
 - Guessing a product or policy choice instead of asking.

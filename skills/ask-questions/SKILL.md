@@ -15,7 +15,7 @@ When **`{{tool:ask-user}}`** is available, use it instead of a prose numbered li
 
 | Prefer | Avoid |
 | --- | --- |
-| One **`{{tool:ask-user}}`** call with 1–4 related questions | Seven loose bullets the user must reply to in free text |
+| One **`{{tool:ask-user}}`** call with 1–4 questions known together (see **Batching**) | Seven loose bullets the user must reply to in free text |
 | Options that name **outcomes** | Vague yes/no without saying what each path means |
 | **Wait** for answers before delegating or editing | Stating a default and continuing |
 
@@ -46,9 +46,9 @@ Each question must make **scope obvious** in the `prompt`:
 | Situation | Batch |
 | --- | --- |
 | One decision, 2–4 alternatives | 1 question |
-| Related decisions (same feature area) | 1 **`{{tool:ask-user}}`**, up to **4** questions |
-| Unrelated decisions | **Separate** **`{{tool:ask-user}}`** rounds — finish round 1, act or summarize, then round 2 |
-| More than 4 decisions | Split across rounds; never one mega-form |
+| Decisions known at the same time, none depending on another's answer (related or unrelated) | One round: 1 **`{{tool:ask-user}}`** per up to **4** questions |
+| A decision that depends on an earlier answer | Next round, after that answer arrives |
+| More than 4 decisions known together | Consecutive **`{{tool:ask-user}}`** calls of up to 4 questions each, all sent in the same round before acting on any answer; never one mega-form (a single call with more than 4 questions) |
 
 **Forbidden**
 
@@ -62,7 +62,7 @@ Each question must make **scope obvious** in the `prompt`:
 
 1. **Identify blockers** — list only choices that change scope, policy, or acceptance criteria.
 2. **Draft prompts** — decision + context + options per question.
-3. **Call `{{tool:ask-user}}`** — give each question a stable kebab-case `id`; allow several answers only when options may combine. Ids stay internal; question text and option labels must not depend on them.
+3. **Call `{{tool:ask-user}}`** — give each question a stable kebab-case `id`; allow several answers only when options may combine. Ids stay internal; question text and option labels must not depend on them. Send every question of the round (consecutive calls for more than 4) before acting on any answer.
 4. **Stop** — no implementation, delegation, or speculative defaults until the user answers.
 5. **Reflect answers** — one short sentence confirming what was chosen, then continue.
 
