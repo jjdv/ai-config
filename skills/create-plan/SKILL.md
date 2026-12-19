@@ -7,7 +7,7 @@ description: "Create or update implementation plans for sequential-implementatio
 
 {{block:tool-note}}
 
-**Delegation:** mandatory **base** rule is the single source of truth for spawn policy, advisory authorization, tiers, levels, and scout behaviour; this skill does not restate it.
+**Delegation:** mandatory **base** rule is the single source of truth for execution backend selection, spawn policy, advisory authorization, tiers, levels, and scout behaviour; this skill does not restate it.
 
 Produce and maintain plans structured for **`sequential-implementation`**. A task is **small**: one outcome, bounded scope, an acceptance check, references to cross-task decisions and notes, and a decided Agent (the lowest tier whose scope fits, per the task-to-tier mapping). Tasks are not decision-complete specs: the supervisor running the plan writes the spec for each task at run time from the task, the **Decisions** section and the notes. Plan effort goes into making tasks small enough for low-tier Agents. A task whose spec cannot be written at run time from the task, the **Decisions** and the notes is a plan issue (**Replan mode**), not something the executor guesses.
 
@@ -37,9 +37,9 @@ Authoring (new plan, extend, re-sync, replan) starts only when `.local/<slug>/br
 
 Main thread is a supervisor; plan authoring is delegated:
 
-1. **Scouts:** `{{tool:spawn-agent}}` at the lowest tier per the task-to-tier mapping (`{{agent:junior}}` for narrow scouting; `{{agent:standard}}` when synthesis is required), split by area (code, docs, conventions, external sources). Scouts are read-only for the repo; their only write is their own notes file under `.local/<slug>/notes/`, named in the authorization block of the spawn prompt.
-2. **Author:** `{{tool:spawn-agent}}({{agent:senior}})` writes the plan, passing this skill's text, `check-plan`'s SKILL.md path, project root, scope, the approved brief path (required by the **Brief entry gate**) and the note paths. The author is a sub-supervisor for scouting and authoring subtasks only (no `staff` or `principal` spawns, per the **Planning-process exception**): for key analysis it returns `needs upgrade: <staff or principal> - <reason>`, and the main thread spawns that agent, with no per-spawn approval for `principal`. It writes plan text against the locked brief and decisions, and runs the per-phase self-check (**Authoring rules**, rule 15) after each phase. A `principal` **Agent** recorded for a plan task still needs **Agent approvals**.
-3. **Questions:** a subagent cannot ask the user. It returns questions and proposed `principal` Agents; the supervisor batches them into one `{{tool:ask-user}}` round per pass (see **User-facing wording** and **Design-complete gate**), then re-spawns the author with the answers.
+1. **Scouts:** Delegate through Base **Execution backend selection** at the lowest tier per the task-to-tier mapping (`junior` for narrow scouting; `standard` when synthesis is required), split by area (code, docs, conventions, external sources). Scouts are read-only for the repo; their only write is their own notes file under `.local/<slug>/notes/`, named in the authorization block of the delegation prompt.
+2. **Author:** Delegate to `senior` through Base **Execution backend selection** to write the plan, passing this skill's text, `check-plan`'s SKILL.md path, project root, scope, the approved brief path (required by the **Brief entry gate**) and the note paths. The author is a sub-supervisor for scouting and authoring subtasks only (no `staff` or `principal` spawns, per the **Planning-process exception**): for key analysis it returns `needs upgrade: <staff or principal> - <reason>`, and the main thread spawns that agent, with no per-spawn approval for `principal`. It writes plan text against the locked brief and decisions, and runs the per-phase self-check (**Authoring rules**, rule 15) after each phase. A `principal` **Agent** recorded for a plan task still needs **Agent approvals**.
+3. **Questions:** a subagent cannot ask the user. It returns questions and proposed `principal` Agents; the supervisor batches them into one `{{tool:ask-user}}` round per pass (see **User-facing wording** and **Design-complete gate**), then delegates to the author again with the answers.
 4. **Audit:** the supervisor runs the `check-plan` audit after the author returns, in the mode Workflow step 7 names (**Audit modes** in `check-plan`).
 
 Task execution later uses each task's **Agent**.
@@ -178,7 +178,7 @@ When work finishes outside sequential-implementation:
 
 ## Replan mode
 
-Triggered when `sequential-implementation` reports a plan issue (task ID, what failed or does not fit). Run the **Judgement gate** and the **Brief entry gate** first. The supervisor spawns `{{tool:spawn-agent}}({{agent:senior}})` with this skill, `check-plan`'s SKILL.md path, the plan path, the issue report and, when the replan follows an audit, the `check-plan` Findings rows it must fix: every fail row, plus any warn rows queued from earlier audits (**Triage** in `check-plan`). The replan agent first backfills any missing **Goal and non-goals** section or Decisions columns from the brief (**Plan update workflow** step 1), then assesses the problematic task and its impact on the following tasks, and may edit the plan within these limits:
+Triggered when `sequential-implementation` reports a plan issue (task ID, what failed or does not fit). Run the **Judgement gate** and the **Brief entry gate** first. The supervisor delegates to `senior` through Base **Execution backend selection** with this skill, `check-plan`'s SKILL.md path, the plan path, the issue report and, when the replan follows an audit, the `check-plan` Findings rows it must fix: every fail row, plus any warn rows queued from earlier audits (**Triage** in `check-plan`). The replan agent first backfills any missing **Goal and non-goals** section or Decisions columns from the brief (**Plan update workflow** step 1), then assesses the problematic task and its impact on the following tasks, and may edit the plan within these limits:
 
 - Edits only tasks **not yet done**. Completed tasks are never rewritten; add a corrective task instead.
 - Stays within the brief's main goal and non-goals and the plan's original scope.
@@ -189,7 +189,7 @@ Triggered when `sequential-implementation` reports a plan issue (task ID, what f
 
 A goal or scope change, or a key-impact choice, returns to the brief (**Design-complete gate**); other changes beyond these limits (reversing any Decisions row, an unapproved `principal` assignment, rewriting completed work) need user approval via `{{tool:ask-user}}` before the plan is edited; the agent returns it as a question. Upgrades within `junior` through `senior` need no extra user approval: select the lowest fitting tier and update the recorded **Agent** before execution. Existing recorded `principal` approval persists when it covers the assignment.
 
-The replan agent fixes every row it receives in one pass: it works through the whole list, never stops after the first fix, and reports any row it could not fix with the reason (a row that needs user approval is returned as a question). After editing, the agent reports what changed, finding by finding, and returns. It does not run the `check-plan` audit, spawn any auditor, or wait for a verdict. The supervisor runs the audit (Workflow step 7) in the foreground so `sequential-implementation` can resume on `READY`.
+The replan agent fixes every row it receives in one pass: it works through the whole list, never stops after the first fix, and reports any row it could not fix with the reason (a row that needs user approval is returned as a question). After editing, the agent reports what changed, finding by finding, and returns. It does not run the `check-plan` audit, delegate to any auditor, or wait for a verdict. The supervisor runs the audit (Workflow step 7) in the foreground so `sequential-implementation` can resume on `READY`.
 
 ## Before writing (new plan)
 
@@ -234,7 +234,7 @@ Follow the **`documentation`** skill. Link tasks from the plan as `[1.1.md](<slu
 
 ## Authoring tasks
 
-**Task size.** A task is one outcome a reviewer can sign off, finishable in one spawn of its Agent, with one primary verification. `check-plan` C1–C8 define the bar (including scope and acceptance limits); they are not restated here. To get there:
+**Task size.** A task is one outcome a reviewer can sign off, finishable in one delegation to its Agent, with one primary verification. `check-plan` C1–C8 define the bar (including scope and acceptance limits); they are not restated here. To get there:
 
 - **Split** by vertical slice and by dependency: schema, React UI, CMS seed and visual parity are separate tasks; phase umbrellas ("implement footer", "fix checkout parity"), research + fix in one ID and global shared refactor + feature work (unless § **Scope boundary** pre-approves) are always split.
 - **Keep together:** one vertical slice (data query → normalize → props → component); token palette + style map for one surface; cleanup/deletion search + build for one retirement manifest. Content changes in a hosted environment stay separate from code layout.
@@ -473,12 +473,12 @@ Omit Notes lines that have no entries. The `Decisions` line is required on every
 
 1. Run the **Judgement gate** and the **Brief entry gate**; confirm project root and read `check-plan`'s SKILL.md.
 2. Check `project-best-practices`; map open work to **Conventions coverage** refs.
-3. Spawn scouts by area at the lowest tier per the task-to-tier mapping; each writes only its own notes file under `.local/<slug>/notes/` (named in its authorization block) and returns a short summary.
-4. Spawn the `senior` author (see **Execution**) with the notes and brief: it drafts phases, small tasks, **Decisions**, scout tasks and Agents (lowest fitting tier per the task-to-tier mapping), returns proposals for any `principal` Agent, and returns key-impact questions the brief does not settle, and `needs upgrade: staff` for implementation details it cannot settle.
-5. Relay questions and Agent proposals in one batched `{{tool:ask-user}}` round per pass (see **User-facing wording** and **Design-complete gate**); record key-impact answers and staff judgements (as `advised`) in the brief's decision log (`junior`), agreed Agents in the task rows and **Agent approvals**; re-spawn the author with the answers.
+3. Delegate to scouts by area at the lowest tier per the task-to-tier mapping; each writes only its own notes file under `.local/<slug>/notes/` (named in its authorization block) and returns a short summary.
+4. Delegate to the `senior` author (see **Execution**) with the notes and brief: it drafts phases, small tasks, **Decisions**, scout tasks and Agents (lowest fitting tier per the task-to-tier mapping), returns proposals for any `principal` Agent, and returns key-impact questions the brief does not settle, and `needs upgrade: staff` for implementation details it cannot settle.
+5. Relay questions and Agent proposals in one batched `{{tool:ask-user}}` round per pass (see **User-facing wording** and **Design-complete gate**); record key-impact answers and staff judgements (as `advised`) in the brief's decision log (`junior`), agreed Agents in the task rows and **Agent approvals**; delegate to the author again with the answers.
 6. The author creates `.local/<slug>/` (`tasks/`, `notes/`), the task files, then `.local/<slug>-plan.md` last.
 7. **Audit** (`check-plan` § Audit modes):
-   - The first audit is **Full**: spawn `{{tool:spawn-agent}}({{agent:senior}})` as a read-only auditor given `{{path:skills}}/check-plan/SKILL.md` and the plan path; it returns the `check-plan` report.
+   - The first audit is **Full**: delegate to `senior` through Base **Execution backend selection** as a read-only auditor given `{{path:skills}}/check-plan/SKILL.md` and the plan path; it returns the `check-plan` report.
    - Each later audit is **Delta**: give the auditor the previous Findings table and the touched IDs. A change to the brief, **Goal and non-goals**, **Phases** or **Implementation order** makes the next audit **Full** instead.
    - Fail rows go back to the author (or to **Replan mode**) in one pass; warn rows queue for the next replan pass and never block `READY`.
    - `READY` needs one final **Full** audit with no fail rows; run it before `status: ready`.
@@ -490,7 +490,7 @@ Omit Notes lines that have no entries. The `Decisions` line is required on every
 ## Authoring rules
 
 1. **Task IDs:** `<phase>.<sequence>` (e.g. `2.3`), unique across the plan; phases are labels, never umbrella tasks.
-2. **Small tasks:** one spawn per task, at the lowest tier whose scope fits; `principal` only with a recorded approval — see **Authoring tasks**.
+2. **Small tasks:** one delegation per task, at the lowest tier whose scope fits; `principal` only with a recorded approval — see **Authoring tasks**.
 3. **Implementation order = open tasks only** — re-sync when tasks complete.
 4. **Progress:** the plan owns the summary table and per-task status columns (single source of truth).
 5. **Lean plan:** the plan is the **index**; cross-task choices live in **Decisions**, discovery in `notes/`; never orphan detail outside **Context references** or task links.

@@ -12,7 +12,7 @@ Create git commit(s) from uncommitted changes unless the user narrows scope (e.g
 
 ## Phases
 
-Per the **base** rule, the **supervisor** does not run git commands or read repo diffs in the main thread for commit work. Commit analysis and execute phases per this skill; agent spawns per **base** (analysis turn: `junior` returns structured input for the proposal; supervisor formats **Commit proposal**; execute turn after approval: `junior` stages and commits). Spawn analysis in the **same turn** as `{{tool:skill-prefix}}commit` or a commit request. Include user scope exclusions and this skill's sections from **Scope analysis** through **Mixed-initiative files** in the subagent prompt. The supervisor may tighten wording in the proposal but must not invent clusters, paths, or messages without subagent evidence. If analysis is incomplete, re-spawn `junior` before showing a proposal.
+Per the **base** rule, the **supervisor** does not run git commands or read repo diffs in the main thread for commit work. Commit analysis and execute phases per this skill; execution dispatch per Base **Execution backend selection** (analysis turn: `junior` returns structured input for the proposal; supervisor formats **Commit proposal**; execute turn after approval: `junior` stages and commits). Delegate analysis in the **same turn** as `{{tool:skill-prefix}}commit` or a commit request. Include user scope exclusions and this skill's sections from **Scope analysis** through **Mixed-initiative files** in the subagent prompt. The supervisor may tighten wording in the proposal but must not invent clusters, paths, or messages without subagent evidence. If analysis is incomplete, delegate to `junior` again before showing a proposal.
 
 ### Approval gate (hard)
 
@@ -124,7 +124,7 @@ When several workspace folders are open but only one has changes, still show **T
 
 ## Scope analysis
 
-The **analysis subagent** runs before any proposal (supervisor does not substitute its own diff read):
+The **analysis subagent** runs before any proposal (supervisor does not substitute its own diff read). The supervisor selects read-only shell or equivalent Git tooling that keeps the worktree and index read-only, with temp scratch only as needed. Invoke the listed read-only operations plainly under the configured permission mode and report a blocker instead of widening it:
 
 ```bash
 cd /absolute/path/to/git-root   # from user message, plan Project root, or rev-parse after explicit pick
@@ -208,14 +208,14 @@ Under each **Target repo** heading (repeat per git root): numbered commits with 
 
 ```
 Turn A (commit):
-  1. Spawn junior — scope analysis, clustering, secrets screen (mandatory)
+  1. Delegate to junior — scope analysis, clustering, secrets screen (mandatory)
   2. Plan one commit per unrelated cluster; merge only clusters that share one story
   3. Supervisor presents commit proposal(s) in chat → END TURN (no git add / git commit)
 
 Turn B (user approves):
   4. Verify proposal was shown in a prior assistant message
   5. Verify user used an explicit approval phrase (not "continue" alone)
-  6. Spawn junior — stage files (or git add -p per split) and commit with HEREDOC subject
+  6. Delegate to junior — stage files (or git add -p per split) and commit with HEREDOC subject
   7. Repeat 6 only if a second unrelated initiative remains in the approved plan
   8. Supervisor reports: commit SHAs, subjects, anything left uncommitted
 ```

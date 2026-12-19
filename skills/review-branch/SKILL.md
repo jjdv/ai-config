@@ -8,7 +8,7 @@ invocation: explicit
 
 {{block:tool-note}}
 
-**Delegation:** mandatory **base** rule is the single source of truth for spawn policy, advisory authorization, tiers, levels, and scout behaviour; this skill does not restate it.
+**Delegation:** mandatory **base** rule is the single source of truth for execution backend selection, spawn policy, advisory authorization, tiers, levels, and scout behaviour; this skill does not restate it.
 
 Structured, **read-only** review of a git branch before merge. Produce a report the user can act on; do not implement fixes unless they ask separately.
 
@@ -203,7 +203,7 @@ When a project skill exists, load **`references/code-review.md`** from that skil
 |---------------------|--------|
 | Load | Project skill + `code-review.md`; references selected by path matrix only |
 | Brief Domain 1 | Term mapping, parity extensions, selected reference paths, preprocessor/dual-registry notes from manifest |
-| Sub-lane | When manifest § Domain 1 sub-lane conditions match → spawn a **Domain 1 adapter sub-lane** (`senior`; decision-complete spec; candidate findings only) |
+| Sub-lane | When manifest § Domain 1 sub-lane conditions match → delegate a **Domain 1 adapter sub-lane** (`senior`; decision-complete spec; candidate findings only) |
 | Synthesis | Merge core `references/false-positives.md` with manifest § False-positive patterns |
 
 **When no adapter:** run Domain 1 from diff shape and generic checklists; record assumptions in internal scope briefing only (not the user report).
@@ -250,13 +250,15 @@ Do not drop verified wiring gaps or proven cross-boundary leaks to shorten the r
 5. **Build a diff inventory** — group changed paths by architectural layer (shared primitives, domain modules, page types, routes, editor schemas, data/query layer, tokens/theme, catalog/preview).
    - **infer ticket / page-group scope** — § Ticket and page-group scope; build § Editor placement scope matrix when editor schemas change; list dual-registry types and preprocessor-protected routes (from manifest when loaded)
    - **activate domain lanes** — per § Report modes: domain **3** investigate when shared surfaces change (publish per mode); domain **4** only in `full` mode; domain **1** when structure/CMS/routes change; domain **2** when any source file changes (see § Phase 1)
-6. **Decide parallelism** — see § Lane splitting; evaluate sub-split thresholds **per activated domain** before spawning; spawn sub-lanes in one turn when paths are isolated.
+6. **Decide parallelism** — see § Lane splitting; evaluate sub-split thresholds **per activated domain** before dispatch, and delegate sub-lanes in one turn when paths are isolated.
 7. **Scope domain activation** — docs-only or test-only diffs with no runtime behavior change: domains **2** (if source touched) may suffice; skip domains **3**–**4** unless shared surfaces change. Backend/API-only diffs: activate domains **2** and **3** on shared contracts, migrations, and flags; domain **1** route/CMS sub-checklists only when routing or content-model paths change.
 8. **Brief lane subagents** — target page group, intentional boundaries, editor placement matrix, dual-registry list, preprocessor-protected routes, and **repo adapter manifest** (when loaded) from steps 4–5.
 
-### Phase 1 — Domain lanes (subagents when scope warrants)
+### Phase 1 — Domain lanes (delegated when scope warrants)
 
-Each lane returns **candidate findings** in the standard record format (§ Finding record). Lanes are **read-only**; cite branch-diff paths/lines only. A lane is level 3 and never spawns: for a specific hard question it cannot settle, it returns `needs upgrade: staff - <question and advisory brief>`, and the orchestrator spawns that advisory `staff` (Authorization per base). Apply the § Scope revert test before emitting a candidate — checklist coverage is not a finding list. **Cap: max 2 candidates per lane** unless `pr_blocker: yes`; prefer dropping `evidence_strength: hypothetical`.
+Dispatch execution-tier lanes and follow-up lanes through Base **Execution backend selection**.
+
+Each lane returns **candidate findings** in the standard record format (§ Finding record). Lanes are **read-only**; cite branch-diff paths/lines only. A lane is level 3 and never delegates: for a specific hard question it cannot settle, it returns `needs upgrade: staff - <question and advisory brief>`, and the orchestrator spawns that advisory `staff` (Authorization per base). Apply the § Scope revert test before emitting a candidate — checklist coverage is not a finding list. **Cap: max 2 candidates per lane** unless `pr_blocker: yes`; prefer dropping `evidence_strength: hypothetical`.
 
 **Four lanes** — one per review domain. Activate every lane whose trigger matches; run **conditional sub-checklists** inside domain 1 when paths match (§ Conditional sub-checklists).
 
@@ -278,7 +280,7 @@ Run inside **domain 1** when the diff touches the paths below. Findings use doma
 
 **Lane splitting (mandatory when scope is large):**
 
-Split **before** spawning when a single domain lane would touch too many paths — oversized lanes time out, abort, or return shallow results. The orchestrator merges sub-lane outputs into one domain result before Phase 2 synthesis.
+Split **before** dispatch when a single domain lane would touch too many paths — oversized lanes time out, abort, or return shallow results. The orchestrator merges sub-lane outputs into one domain result before Phase 2 synthesis.
 
 | Condition | Split into |
 |-----------|------------|
@@ -289,14 +291,14 @@ Split **before** spawning when a single domain lane would touch too many paths �
 | Repo adapter manifest loaded; Domain 1 activated; manifest § Domain 1 sub-lane conditions met | Domain **1** adapter sub-lane (`senior`; manifest parity + path-matrix references only) |
 | > ~40 changed files on branch | Run **all four activated domain lanes** in parallel; split domains 2–4 by path bucket (below) |
 | **Any activated domain lane** with **≥ 8** changed files in its bucket **or** **≥ 3** top-level path prefixes (e.g. primitive, CMS-layer and theme directories) | **Mandatory sub-split** that domain — never one monolithic subagent for the whole bucket |
-| **Domain 4** (unnecessary global changes) activated and diff touches **both** shared primitives **and** transform/mapper/theme layers | **Two sub-lanes minimum:** (a) shared primitives + SCSS defaults, (b) transform/mapper/query pipeline — spawn in parallel |
+| **Domain 4** (unnecessary global changes) activated and diff touches **both** shared primitives **and** transform/mapper/theme layers | **Two sub-lanes minimum:** (a) shared primitives + SCSS defaults, (b) transform/mapper/query pipeline — delegate in parallel |
 | **Domain 3** (regression) with **≥ 4** changed shared primitives | One subagent **per primitive directory** or per path prefix — not one agent for all shared primitives |
 | **Domain 1** with new content type **and** **≥ 5** new block modules | (a) editor schemas + document type, (b) domain block tree + registries — parallel sub-lanes |
 | **Domain 2** with **≥ 15** changed source files | Split by path prefix (e.g. block, library and component directories) — cap **~10 files per sub-lane** |
 
 **Sub-lane brief (mandatory):** Each subagent receives the Phase 0 scope briefing **plus** an explicit path allowlist (directories/files only — no whole-repo search). Sub-lanes return candidate findings only; they do not write report sections.
 
-**Sub-lane time budget:** If a sub-lane cannot finish its allowlist, return partial candidates with `paths_not_reviewed: [...]` — orchestrator spawns a follow-up sub-lane for the remainder or a follow-up agent completes it before synthesis (§ Lane failure / abortion).
+**Sub-lane time budget:** If a sub-lane cannot finish its allowlist, return partial candidates with `paths_not_reviewed: [...]` — orchestrator delegates a follow-up sub-lane for the remainder or a follow-up agent completes it before synthesis (§ Lane failure / abortion).
 
 Use `senior` for lane subagents. Orchestrator merges outputs — lanes do not write the final report.
 

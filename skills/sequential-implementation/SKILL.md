@@ -8,7 +8,7 @@ invocation: explicit
 
 {{block:tool-note}}
 
-**Delegation:** mandatory **base** rule is the single source of truth for spawn policy, advisory authorization, tiers, levels, and scout behaviour; this skill does not restate it.
+**Delegation:** mandatory **base** rule is the single source of truth for execution backend selection, spawn policy, advisory authorization, tiers, levels, and scout behaviour; this skill does not restate it.
 
 Act as a **thin executor** under **Delegation**: the supervisor writes each task's spec, the task's recorded **Agent** does the work, and the supervisor verifies and **updates progress as the last action** before starting the next task. Do not do task work yourself unless the user explicitly overrides.
 
@@ -36,10 +36,10 @@ A plan task is small: one goal, bounded scope, acceptance check or verification 
 
 ## Pre-flight (file plans)
 
-1. Spawn a read-only `senior` subagent given the path of `check-plan`'s SKILL.md and the plan path; it returns the audit report. A fresh chat has no prior **Findings** table, so this is a full audit (`check-plan` § Audit modes).
+1. Delegate to a read-only `senior` through Base **Execution backend selection** and provide the path of `check-plan`'s SKILL.md and the plan path; it returns the audit report. A fresh chat has no prior **Findings** table, so this is a full audit (`check-plan` § Audit modes).
 2. Start only on verdict `READY`. On `NOT READY`, automatically enter **Replan flow** with the fail findings (warn findings queue for the next replan pass, `check-plan` § Audit modes, Triage), then re-audit; repair that stays within the original goal and scope and reverses no Decisions row, whatever its Source, needs no extra proceed approval. On `COMPLETE`, report that nothing is left to run.
 3. Flag ⏸ blocked tasks to the user before delegating (name each task by title; say what blocks it and what you need from the user, per **User actions** below when input is required).
-4. **Plan anchoring (mandatory):** Record the absolute **Plan path** (this plan file) and **Project root** from the plan's `**Project root:**` line. Keep both for the whole run; every task spawn repeats them in the task prompt. On **continue** or a new turn, re-read the anchored plan path from the user's message or the last run — never infer a plan from a bare task id.
+4. **Plan anchoring (mandatory):** Record the absolute **Plan path** (this plan file) and **Project root** from the plan's `**Project root:**` line. Keep both for the whole run; every task delegation repeats them in the task prompt. On **continue** or a new turn, re-read the anchored plan path from the user's message or the last run — never infer a plan from a bare task id.
 5. Check whether `<project-root>/.agents/skills/project-best-practices/SKILL.md` exists (it governs the Conventions block below).
 
 ## Per-task loop
@@ -48,8 +48,8 @@ Repeat until a stop condition applies:
 
 1. **Pick** the first runnable task in **Implementation order**.
 2. **Re-read** the plan's **Goal and non-goals** and the full **Decisions** table, then its plan row, its task file (its `Decisions` line names the Decisions to cite) and the notes in its `Notes in`.
-3. **Write the spec** per **Delegation**: files, exact change, interfaces, out of scope, verification command, only the context needed. For **user-facing surfaces** (UI or CLI), require the task's Agent to run **`internal-ux-pass`** (internal pass before the first product edit) and name that skill in the spawn spec. If you cannot write a spec the task's Agent can execute, it is a plan issue: go to **Replan flow**.
-4. **Spawn** the task's Agent with the prompt below (complete the **Supervisor spawn checklist** first).
+3. **Write the spec** per **Delegation**: files, exact change, interfaces, out of scope, verification command, only the context needed. For **user-facing surfaces** (UI or CLI), require the task's Agent to run **`internal-ux-pass`** (internal pass before the first product edit) and name that skill in the delegation spec. If you cannot write a spec the task's Agent can execute, it is a plan issue: go to **Replan flow**.
+4. **Delegate** to the task's Agent with the prompt below (complete the **Supervisor delegation checklist** first).
 5. **Verify** deliverables: paths touched, verification command result, diff free of redundant comments (have them removed), drive-by churn, rule violations, and the diff checked against the full **Decisions** table (cited or not) and the **non-goals**; when `project-best-practices` exists, compliance with it; when source files changed, the **code** user rule checklist; when the task scope or diff matches **`documentation`** **Do persist**, updated doc paths or explicit **N/A** with reason per **Post-change sync (mandatory)**.
 6. **Update the plan** (Progress tracking), then decide the next action (After a task).
 
@@ -59,13 +59,13 @@ Sequential only: one task at a time unless the user explicitly requests parallel
 
 **User-facing reports (mandatory in chat):** Follow **base** — **Naming references** and **Plan and gate naming in chat** (titles and short descriptions first; never bare task numbers, decision ids, phase codes, or operator-gate codes as the main label). Relayed subagent output is restated to that standard before it reaches the user.
 
-### Supervisor spawn checklist
+### Supervisor delegation checklist
 
-Applies to **every** spawn in this run — implementation agents, read-only scouts, plan-progress bookkeeping, and operator runbook extractors — not only the task's recorded **Agent**.
+Applies to **every** delegation in this run — implementation agents, read-only scouts, plan-progress bookkeeping, and operator runbook extractors — not only the task's recorded **Agent**.
 
-Before every spawn, confirm the prompt includes: absolute **Plan path** (when this run is plan-anchored); absolute **Task file** when executing a plan task (`tasks/<id>.md` under the plan's directory); **Allowed read/write roots** from the task or plan **Project root** (plus any secondary repo the task names); the **Forbidden** scope line; and a **qualified task id** when relevant (plan title or slug plus id, e.g. `infra-iaasw-split task 12.1` — never bare `12.1`); for a spawn that carries a spec, the spec traces to the plan's goal and states the cited Decisions.
+Before every delegation, confirm the prompt includes: absolute **Plan path** (when this run is plan-anchored); absolute **Task file** when executing a plan task (`tasks/<id>.md` under the plan's directory); **Allowed read/write roots** from the task or plan **Project root** (plus any secondary repo the task names); the **Forbidden** scope line; and a **qualified task id** when relevant (plan title or slug plus id, e.g. `infra-iaasw-split task 12.1` — never bare `12.1`); for a delegation that carries a spec, the spec traces to the plan's goal and states the cited Decisions.
 
-**Never** spawn plan-progress bookkeeping in parallel with the next implementation task. Finish or abort the bookkeeping spawn, update the plan, then spawn the next task.
+**Never** delegate plan-progress bookkeeping in parallel with the next implementation task. Finish or abort the bookkeeping delegation, update the plan, then delegate the next task.
 
 ### Task prompt
 
@@ -103,9 +103,9 @@ Do not update the plan; the supervisor does (including from user-reported result
 The user already approved this task. You may read and write only under these roots without asking for per-file permission. Do not edit outside them. Do not commit unless asked.
 ```
 
-When the recorded **Agent** is `junior`, `standard`, or `senior`, run the task with `{{tool:spawn-agent}}` using that Agent. When the recorded **Agent** is `staff` or `principal`, the supervisor spawns that tier **directly** (level 2) with **Advisory spawn authorization**: general issue description only (**Advisory orchestrator brief**); include recorded **Agent approvals** for `principal` when required. When the plan has § **Autonomy & authorization**, use that plan's **Authorization** block instead of the generic one. Follow **Spawn policy** in the mandatory **base** rule.
+When the recorded **Agent** is `junior`, `standard`, or `senior`, delegate to that Agent through Base **Execution backend selection**. When the recorded **Agent** is `staff` or `principal`, the supervisor spawns that tier **directly** (level 2) with **Advisory spawn authorization**: general issue description only (**Advisory orchestrator brief**); include recorded **Agent approvals** for `principal` when required. When the plan has § **Autonomy & authorization**, use that plan's **Authorization** block instead of the generic one. Use Base **Spawn policy** for native invocations.
 
-Task Agents run as level 2 (this supervisor is level 1): per **Delegation** they may spawn subtasks, or return `needs split` / `needs upgrade`.
+Task Agents run as level 2 (this supervisor is level 1): per **Delegation** they may delegate subtasks, or return `needs split` / `needs upgrade`.
 
 Use the recorded Agent; escalation per **Delegation** step 4 may select the lowest fitting higher tier, routed the same way. Update the recorded **Agent** before execution and re-audit structural plan changes; `junior` through `senior` upgrades do not require user approval.
 
@@ -118,13 +118,13 @@ Use the recorded Agent; escalation per **Delegation** step 4 may select the lowe
 
 ### Resume / replace (mis-scoped subagent)
 
-After a mis-scoped subagent (wrong repo, workspace-wide search, or task id without an anchored task file), spawn a **new** agent with a full anchored task prompt. Do **not** resume the old transcript.
+After a mis-scoped subagent (wrong repo, workspace-wide search, or task id without an anchored task file), delegate to a **new** agent session with a full anchored task prompt. Do **not** resume the old transcript.
 
 ## Replan flow
 
-Triggered by a `plan issue:` result, an oversized task, a task whose spec cannot be written, or a task needing a follow-up spawn for the same ID.
+Triggered by a `plan issue:` result, an oversized task, a task whose spec cannot be written, or a task needing a follow-up delegation for the same ID.
 
-1. Suspend affected delegations. Spawn a `senior` replan agent that follows `create-plan`'s replan mode, given the plan path, the issue and any fail findings that sent the plan here.
+1. Suspend affected delegations. Delegate to a `senior` replan agent through Base **Execution backend selection**. The agent follows `create-plan`'s replan mode, given the plan path, the issue and any fail findings that sent the plan here.
 2. Re-run the `check-plan` audit in delta mode (`check-plan` § Audit modes: previous **Findings** table and the replan's touched IDs); repair remaining fail findings automatically within the replan limits. Resume only on `READY`, which needs a final full audit. If an unchanged failure repeats with no progress, stop and explain the concrete blocker instead of looping. After two consecutive `NOT READY` audits of the same plan, follow **Iteration cap** in `create-plan` § Workflow (new plan), not another replan.
 3. Report the replan to the user in 1-2 lines (what changed and why, by task or decision **title**), even when no approval was needed — **unless** the next work is an operator gate; then append the full **Operator gate relay** packet in the same message. If the user must approve or act before you resume, follow **User actions** — do not send them to the plan alone.
 
@@ -202,7 +202,7 @@ Apply in order, from the result alone:
 1. **Pause affected work** when user input is required per the plan's § **User escalation required** (including an upgrade needing approval not already recorded), operator gate per **Operator gate relay**, or a question is relayed. Name the task by title (**User-facing reports**). Tell the user exactly what to do per **User actions** (concrete approval wording, operator **Steps**, or answer shape when you know it — not "update the plan" alone). On their next chat message that supplies it, **User-reported results** then continue at step 2 or 3 as appropriate.
 2. **Escalate or follow up** per **Delegation** step 4 for a failed task (never retried at the same tier) or `needs upgrade`; run a follow-up for the same task only for lint or typecheck fixes; a follow-up beyond that is a plan issue (**Replan flow**).
 3. **Next task**: otherwise delegate the next open task immediately; when none remains, go to step 4.
-4. **Final review**: spawn one `senior` subagent (level 2, read-only, with an Authorization block) to review the combined diff of the run against the plan's Decisions, Conventions, and **project documentation set** consistency (agent `references/`, `docs/`, package READMEs — not code-vs-conventions alone), and check the delivered result against the main goal and non-goals; it returns findings only. Fix accepted findings per step 2, then report.
+4. **Final review**: delegate through Base **Execution backend selection** to one `senior` worker (level 2, read-only, with an Authorization block) to review the combined diff of the run against the plan's Decisions, Conventions, and **project documentation set** consistency (agent `references/`, `docs/`, package READMEs — not code-vs-conventions alone), and check the delivered result against the main goal and non-goals; it returns findings only. Fix accepted findings per step 2, then report.
 
 ### Stop conditions
 
@@ -230,7 +230,7 @@ Stop **only** when one of these is true:
 - User-facing text that leads with bare task ids, gate codes, or decision ids without titles (**User-facing reports**)
 - Letting a subagent discover plans or tasks via workspace-wide glob/grep instead of paths in the prompt
 - Delegating plan progress without **Plan path** and allowed plan-directory roots (e.g. ".local only", "mark 3.1 complete")
-- Spawning plan-progress bookkeeping in parallel with the next implementation task
+- Delegating plan-progress bookkeeping in parallel with the next implementation task
 - Interpreting numeric task ids without opening the anchored **Task file**
 - Pausing on an operator gate with only a gate title, runbook path, or "attempt N" summary — without **instructions** **Your steps**, fenced commands, and paste-back plus **Agent (after …)** (**Operator gate relay**)
 - Sending **A+B+C** in one **Your steps** list when **B** is agent-runnable (**Staged gate relay**)

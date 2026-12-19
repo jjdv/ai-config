@@ -61,6 +61,8 @@ The agent never invents a value: an unmapped placeholder or capability follows t
 
 Unified `staff` and `principal` are helpers on the `senior` model and effort that spawn a judgement agent configured by tool-local extension keys in `placeholders.json` (not in the closed canonical vocabulary of `placeholders.md`): `spawn:tier-backend`, `judgement:model:staff`, `judgement:model:principal`, optional `judgement:effort:*`, and `supervisor-runtime:staff` / `supervisor-runtime:principal` (markdown bodies without a heading). Semantics, internal and external judgement templates, and bootstrap authorship: `advisory-orchestrator.md` in this directory. Those bodies are the tool-local single source of truth; rendering inserts them under `## Supervisor runtime` on the matching agents per `profile.md` § Rendering rules. A body states the judgement model and effort only as `{{judgement:model:<tier>}}` and `{{judgement:effort:<tier>}}` tokens (`<tier>` is `staff` or `principal`), never as literal values; rendering resolves them from the `judgement:*` entries of the same map, and an unresolved token is a render error. The item's map hash (section 3) covers the `judgement:*` keys its body uses.
 
+Execution routing uses the tool-local `execution:backend:<tier>`, `execution:model:<tier>`, `execution:effort:<tier>`, and `execution:runtime:<tier>` entries defined in [Execution routing](execution-routing.md). The computed slot has no stored `block:execution-routing` value.
+
 ### profile.md (fixed headings)
 
 ```
@@ -135,7 +137,7 @@ The agent runs these at run time, by hand or through a bundled skill script that
 - File: `sha256sum <file> | cut -d' ' -f1`.
 - Skill directory (canonical or installed): `(cd <dir> && find . -type f -not -path './assets/*' | LC_ALL=C sort | xargs sha256sum) | sha256sum | cut -d' ' -f1`.
 - Managed block (`file` mechanism): sha256 of the block text, from the begin marker line through the end marker line, each with its newline.
-- `map_hash`: compact JSON of only the `placeholders.json` entries the item uses, keys sorted (`jq -S -c`), then `sha256sum`; `null` when the item uses no placeholder. Entries used include the `tool:*` entries of the `readonly` capability set (`placeholders.md`) for an agent with `readonly: true`. An agent that inserts a `supervisor-runtime:*` body uses that entry and the `judgement:*` keys its body uses. List and `null` values are hashed as they stand.
+- `map_hash`: compact JSON of only the `placeholders.json` entries the item uses, keys sorted (`jq -S -c`), then `sha256sum`; `null` when the item uses no placeholder. Entries used include the `tool:*` entries of the `readonly` capability set (`placeholders.md`) for an agent with `readonly: true`. An agent that inserts a `supervisor-runtime:*` body uses that entry and the `judgement:*` keys its body uses. A rule with the computed execution routing slot uses the entries selected by [Execution routing](execution-routing.md). List and `null` values are hashed as they stand.
 
 ## 4. Sync states (per registry item, per run, current tool only)
 

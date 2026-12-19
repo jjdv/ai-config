@@ -22,12 +22,15 @@ Clone the repo, open the tool, and ask its agent to read `BOOTSTRAP.md` and boot
 | `merge-ai-config` | Reconcile repo and installed items; asks on conflicts |
 | `update-harness` | After creating, editing or deleting named items: sync only those |
 | `set-local` | Exclude an item on this machine |
+| [`set-local execution`](skills/set-local/SKILL.md) | Choose native or direct external execution, model, and effort per tier for the current tool |
 
 Edit, then `merge-ai-config` or `update-harness`, then commit and push. On another machine: `pull-ai-config`.
 
 ## Per-machine state
 
 `~/.config/ai/repo-path` plus `~/.config/ai/<tool-id>/{placeholders.json,profile.md,registry.json,migration-report.md}`: placeholder values, model choices, local exclusions, sync registry and the bootstrap report. The bootstrap backup lives in `~/.config/ai/backups/<tool-id>-<timestamp>/`. Never committed. Model changes are local edits handled by `update-harness`.
+
+Use `set-local execution` to change and sync execution settings.
 
 ## Layout (current items)
 

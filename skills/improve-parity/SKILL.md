@@ -496,13 +496,14 @@ When multiple pages: finish **Phase A→B on one page** (or one coherent scope) 
 ## Subagent routing
 
 One coherent chunk per spawn (~15min). **Do not bundle multiple full invocations in one subagent.**
+Execution tiers in this table follow Base **Execution backend selection**.
 
 | Step | Subagent |
 | --- | --- |
-| A1 CSS compare + inconsistency cross-check | `{{agent:playwright}}` or `{{agent:standard}}` |
-| A2 CSS fix | `{{agent:standard}}` |
+| A1 CSS compare + inconsistency cross-check | `{{agent:playwright}}` or `standard` |
+| A2 CSS fix | `standard` |
 | B1 Visual compare | `{{agent:playwright}}` (prefer headless script) |
-| B2 Visual fix | `{{agent:standard}}` |
+| B2 Visual fix | `standard` |
 | Structural report synthesis | supervisor or `senior` read-only |
 
 `playwright` is a special agent, not a tier. Spawn prompts per **base** plus a decision-complete spec for the step.

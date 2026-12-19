@@ -1,10 +1,21 @@
 ---
 name: set-local
-description: "Adds a skill, agent, or rule to the current tool's machine-local exclusion list (profile.md § Excluded items under ~/.config/ai) so merge and update-harness skip it in this tool, or removes it from that list with un-exclude. Direct invocation only: `{{tool:skill-prefix}}set-local skill|agent|rule <name>` or `{{tool:skill-prefix}}set-local un-exclude skill|agent|rule <name>`."
+description: "Changes the current tool's machine-local execution routing or item exclusions. Direct invocation only: `{{tool:skill-prefix}}set-local execution`, `{{tool:skill-prefix}}set-local skill|agent|rule <name>`, or `{{tool:skill-prefix}}set-local un-exclude skill|agent|rule <name>`."
 invocation: explicit
 ---
 
 # set-local
+
+## Execution routing
+
+Run `{{tool:skill-prefix}}set-local execution` to reconfigure execution tiers for the current tool. Use the current tool directory resolution below and read its `profile.md`, `placeholders.json` and `registry.json`. Read the shared procedure in `update-harness/references/execution-routing.md`.
+
+1. Show the effective backend and native model and effort for junior, standard and senior, including effective installed values and the mapped values when they differ, along with any saved external model, effort and binding. A tier with no backend entry resolves to native.
+2. Ask the user for each tier's backend and model and effort choices, offering to retain existing values explicitly. Where a managed native definition has an override, ask whether to retain it or replace it with the chosen mapped value. For each selected external route, verify the external settings and direct headless CLI binding against the shared procedure. Resolve invalid or unavailable selections with the user before writing.
+3. Preview the complete proposed local map changes, including every changed binding and any confirmed native override replacements, and obtain confirmation. Preserve inactive settings for later switching. Write the confirmed execution choices to `placeholders.json` and record the decisions in `profile.md` under Confirmed decisions. Preserve unrelated entries in both files.
+4. Run `update-harness` for every affected managed item, including each named native override replacement even when its map hash stays the same, using the map-hash inputs to determine remaining scope and following its ownership and verification rules. Report any pending sync. Ordinary reconciliation uses the stored choices.
+
+## Item exclusions
 
 Mark an item **machine-local** for the **current tool**: skipped by `merge-ai-config` and `update-harness` in this tool on this machine. File: `${XDG_CONFIG_HOME:-$HOME/.config}/ai/<tool-id>/profile.md`, section `## Excluded items` (never in the repo). Exclusions are per tool: run `set-local` in each tool that should skip the item.
 

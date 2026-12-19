@@ -49,6 +49,10 @@ Targeted sync of **named** harness items (rules, skills, agents) between the rep
 
 Rename and delete: apply the same change to the repo item, the installed item and the registry entry in one pass (`git rm` in the repo; a managed block is removed from the shared file).
 
+## Confirmed native override replacements
+
+A confirmed replacement from `set-local execution` is a named update even when the map hash is identical. Apply it only to the approved model or effort fields of the managed tier definition. Compare current installed field values with the approved preview and show any new difference before proceeding. Use the regular installed-edit and merge protocol for unrelated drift. Back up the installed definition before writing, preserve unrelated bytes when replacing only the confirmed fields, and re-hash and verify before updating the registry.
+
 ## Confirmation rules
 
 - Ask before every ownership change: importing an installed item into the repo, replacing a colliding unmanaged item that has local edits, deleting an installed item or dropping its entry, restoring a locally deleted item, and any write to the repo that comes from an installed edit (the clean merge of `map changed, installed edited` is applied and reported instead, `references/formats.md` § 4).

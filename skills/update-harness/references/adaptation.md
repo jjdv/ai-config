@@ -9,7 +9,7 @@ Repo path from `<xdg>/ai/repo-path`; the current tool's `placeholders.json`, `pr
 ## 2. Rendering (repo to tool)
 
 1. Read the canonical item. Skip it when it is in `profile.md` § Excluded items (`<kind>:<name>` or `<kind>:*`).
-2. Resolve every `{{kind:name}}` from `placeholders.json` verbatim (`tool:<capability>` too: string as is, list joined with `, `, `null` applies the recorded decision, section 5). `\{{` becomes a literal `{{`.
+2. Render the computed execution routing slot using [Execution routing](execution-routing.md), when present. Resolve the other `{{kind:name}}` placeholders from `placeholders.json` verbatim (`tool:<capability>` too: string as is, list joined with `, `, `null` applies the recorded decision, section 5). `\{{` becomes a literal `{{`.
 3. Follow each `> **Adapt for tool:**` note using `profile.md` § Rendering rules, then drop the note line. A body that a note inserts (a `supervisor-runtime:*` entry, `formats.md` § 2) gets the same resolution in this step: its `{{judgement:*}}` tokens take the map values, and a token with no entry is a render error. Notes and unresolved placeholders never reach installed output.
 4. Apply `profile.md` § Frontmatter rules per kind (rename, drop, derive keys; omit keys the tool lacks). Expand `readonly` into the keys of the `tool:*` entries for the read-only capability set (`placeholders.md`) laid out as `profile.md` § Frontmatter rules says; a `null` entry contributes no key. A capability with no entry in `placeholders.json` follows the unmapped protocol (section 5). A `readonly: true` agent on a tool that lays out no read-only restriction is a question (in the bootstrap preview, or in the run's scope question for a new agent), never installed silently: keep it, drop the agent, or accept it without the restriction.
 5. Bundled skill files are copied with the same placeholder resolution (text) or unchanged (binary); `assets/` is never copied. Where the tool installs no bundled files (`profile.md` § Rendering rules), they stay in the repo and a pointer to one in the rendered text becomes its path under the repo path. The files of `skills/update-harness/references/` are the exception: copied byte for byte with no resolution and no note handling (`formats.md` § 1).
@@ -36,6 +36,8 @@ An agent may use a throwaway helper in a scratch directory (never in the repo) t
 - Reverse adaptation: `model:` and `effort:` lines always return to the placeholders the canonical item uses (`{{model:<name>}}` and `{{effort:<name>}}`; for `staff` and `principal` those of `senior`), whatever the installed value. A model change is a local edit; it never reaches the repo.
 
 ## 4. Reverse adaptation and merges (tool to repo)
+
+Reverse-adapt the generated execution routing block using [Execution routing](execution-routing.md) before inverting ordinary map values.
 
 Only for an installed item with local edits (the states with `I!=I0`, `formats.md` § 4) or an item the user nominates for import.
 
@@ -67,7 +69,7 @@ Run after writing; report each item.
 
 1. Scope check: the items of the run's approved scope (named items for `update-harness`; every non-excluded repo item, minus items the user chose to skip, for the bootstrap and `merge-ai-config`) are all in the registry and installed. Count the scope, count the registered items of that scope, and report both numbers. Any difference is an error: report INCOMPLETE and list the missing items; never report the checklist as passed, and never as passed with exceptions.
 2. No `{{` placeholder or `> **Adapt for tool:**` note in any installed item or in any canonical file written this run, except the verbatim files of `skills/update-harness/references/`.
-3. Every placeholder used has a `placeholders.json` entry (except an agent's `model:` or `effort:`, whose absence is the inherit form) and every capability used (including the read-only set for a `readonly` agent) has a `tool:*` entry in `placeholders.json`, a key or a confirmed `null`.
+3. Every placeholder used has a `placeholders.json` entry (except an agent's `model:` or `effort:`, whose absence is the inherit form, and the computed execution routing slot). For an item with that slot, validate the route and compare its installed block to the expected rendering. Every capability used (including the read-only set for a `readonly` agent) has a `tool:*` entry in `placeholders.json`, a key or a confirmed `null`.
 4. Recomputed `I` equals the registry `installed_hash` and recomputed `S` equals `source_hash` for items written; installed-side edits found elsewhere are flagged, not overwritten. Every written skill/agent frontmatter also parses, its `name` matches the item, and its `description` is non-empty and equal to the canonical text modulo placeholder resolution; a failure means re-render and do not register the broken copy (section 2).
 5. Registry entries without a repo item are listed as removal candidates.
 6. Foreign items are unchanged (count and hash spot-check of a sample).

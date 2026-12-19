@@ -6,8 +6,8 @@ Canonical rules, skills and agents contain placeholders only where the text must
 
 - Form: `{{kind:name}}`. `kind` is one of `agent`, `model`, `effort`, `tool`, `path`, `block`, `judgement`; `name` is kebab-case, except for kind `judgement`, whose name is `model:<tier>` or `effort:<tier>`. Kind `tool` carries the capability vocabulary below.
 - `\{{` writes a literal `{{`. No block tags, no nesting, no conditionals.
-- The key in `placeholders.json` is the text inside the braces (for example `agent:senior`).
-- Every placeholder used by a canonical item needs an entry in the map. This file and its siblings in `skills/update-harness/references/` are installed verbatim and are exempt from the placeholder lints (`formats.md` § 1). An unmapped placeholder stops the run (protocol in `adaptation.md`).
+- Except for the computed execution routing block, the key in `placeholders.json` is the text inside the braces (for example `agent:senior`).
+- Every placeholder used by a canonical item needs an entry in the map, except the computed execution routing block. This file and its siblings in `skills/update-harness/references/` are installed verbatim and are exempt from the placeholder lints (`formats.md` § 1). An unmapped placeholder stops the run (protocol in `adaptation.md`).
 
 ## Vocabulary (closed set)
 
@@ -22,6 +22,7 @@ Canonical rules, skills and agents contain placeholders only where the text must
 | `{{block:tool-note}}` | Block contract below | skills that carry a tool note under the title |
 | `{{block:tool-mapping}}` | Block contract below | the rule that holds the tool-mapping table |
 | `{{block:spawn-rule}}` | Block contract below | the base rule (**Spawn policy**) and delegation skills that spawn agents |
+| `{{block:execution-routing}}` | Computed from per-tier execution settings in [Execution routing](execution-routing.md) | the base rule only |
 | `{{judgement:model:<tier>}}` and `{{judgement:effort:<tier>}}`, `<tier>` is `staff` or `principal` | The judgement model and effort of that tier's supervisor runtime: the value of the `judgement:model:<tier>` or `judgement:effort:<tier>` map entry (`formats.md` § 2) | `supervisor-runtime:*` map values only, never a canonical item |
 
 ### Capability vocabulary (`tool:<capability>`, closed set)
@@ -53,7 +54,7 @@ Product capabilities use `tool:<product>-<action>`: the product is named, its to
 
 ### Block contracts
 
-A `block:*` value is multi-line text the adapting agent authors from the tool's discovered facts and the user's confirmed decisions, shown in full in the bootstrap setup preview. It must be accurate for the tool and contain no model identifiers. It may be `null` (`formats.md` § 2): the sentence that uses it is skipped and reported.
+A stored `block:*` value is multi-line text the adapting agent authors from the tool's discovered facts and the user's confirmed decisions, shown in full in the bootstrap setup preview. It must be accurate for the tool and contain no model identifiers. It may be `null` (`formats.md` § 2): the sentence that uses it is skipped and reported.
 
 - `block:tool-note`: one paragraph placed under a skill title. It maps the generic terms the skill uses (spawn a subagent, ask the user, browser, skills location) to the tool's own names, and says how the tool selects a model when spawning.
 - `block:tool-mapping`: a table `| Term in this rule | <tool> |` with one row per term the rest of the rule text uses (subagent spawn, subagent (any tier), ask the user, context tools, harness sync, skill location, and any other term the rule defines), each cell the tool-native equivalent; the context-tools row lists the tool keys of the capabilities read, search, write, edit, delete, shell, browser, taken from the `tool:*` entries of `placeholders.json`. A term with no equivalent is not filled with a fallback: the cell states that the tool has no equivalent and the report names the term. A row must not contradict the rule's own sections; omit rows for terms the rule does not use.
@@ -61,7 +62,7 @@ A `block:*` value is multi-line text the adapting agent authors from the tool's 
 
 ### Degradation
 
-- `tool:spawn-agent` null (`agent:<name>` may then be null too, `formats.md` § 2): delegation wording renders as doing the work in the main thread with the same payload; spawn-call examples are skipped and reported.
+- `tool:spawn-agent` null (`agent:<name>` may then be null too, `formats.md` § 2): spawn-call examples are skipped and reported. Apply Base’s main-thread degradation only when there is also no configured external execution route. With an external route configured, keep per-tier routing and report a blocker for an unavailable selected native tier.
 - Skill kind `none` (`profile.md` § Targets): each skill installs through the rule kind's target, as an on-demand rule (`dir`) or a managed block (`file`), with the same text; when the rule kind is `none` too, skills are excluded through `skill:*`. References to "run the X skill" read as "follow the X instructions".
 - `path:skills` or `path:agents` null: a sentence that reads a skill file by that path renders as following that skill's instructions; any other sentence using it is skipped and reported.
 - A tool with no per-agent model or effort has no `model:<name>` or `effort:<name>` entry; its agents render the inherit form (`formats.md` § 1), which is not the unmapped protocol.

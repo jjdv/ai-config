@@ -7,13 +7,13 @@ description: Single owner of plan readiness rules, used by create-plan (authorin
 
 {{block:tool-note}}
 
-**Delegation:** mandatory **base** rule is the single source of truth for spawn policy, advisory authorization, tiers, levels, and scout behaviour; this skill does not restate it.
+**Delegation:** mandatory **base** rule is the single source of truth for execution backend selection, spawn policy, advisory authorization, tiers, levels, and scout behaviour; this skill does not restate it.
 
 Answer: **Is this plan file a single entry point for `sequential-implementation` in a fresh chat?**
 
 **Read-only.** Never edit the plan, task files or notes. Fixes belong to **`create-plan`**.
 
-This skill owns the readiness checklist. `create-plan` reads it before authoring and runs it as an audit at the end; `sequential-implementation` runs it as pre-flight and starts only on `READY`. Callers pass this skill's SKILL.md path and the plan path to a read-only `senior` subagent via `{{tool:spawn-agent}}({{agent:senior}})`; that subagent performs the audit and returns the report.
+This skill owns the readiness checklist. `create-plan` reads it before authoring and runs it as an audit at the end; `sequential-implementation` runs it as pre-flight and starts only on `READY`. Callers pass this skill's SKILL.md path and the plan path to a read-only `senior` subagent through Base **Execution backend selection**; that subagent performs the audit and returns the report.
 
 ## Invocation
 
@@ -116,7 +116,7 @@ Read each open task (plan row and linked task file). A task is **small**: one ou
 | ID | Check | Pass when |
 | --- | --- | --- |
 | C1 | **One outcome** | Summary is one concrete deliverable a reviewer can sign off; not joined by "and" across unrelated outcomes (tokens and layout and CMS and parity) |
-| C2 | **One session** | One spawn of its Agent, no planned follow-up spawn for the same ID |
+| C2 | **One session** | One delegation to its Agent, no planned follow-up delegation for the same ID |
 | C3 | **Scope within 8 paths** | Scope lists expected files or areas, at most 8 primary paths, or one cohesive subsystem; not 3+ unrelated subsystems. Counted mechanically as distinct backticked paths in **Scope** |
 | C4 | **Acceptance check** | Task has an acceptance check or verification command with its expected result (mechanical: an **Acceptance** list or **Verification** content exists) |
 | C5 | **Acceptance cap** | At most 7 acceptance criteria, all serving the one outcome (mechanical: top-level list items under **Acceptance**) |
@@ -141,7 +141,7 @@ A vertical slice (one data query → props → UI path, tokens plus styles for o
 
 `create-plan` authors against this list: after each phase it writes, the author runs the mechanical script, then checks each task it wrote or changed against the items below and fixes every miss before the next phase. Each item restates the check IDs it cites; the IDs stay authoritative.
 
-1. One outcome, one spawn, one primary verification path (C1, C2, C6).
+1. One outcome, one delegation, one primary verification path (C1, C2, C6).
 2. Scope names at most 8 distinct backticked paths; every path containing `/` exists under the project root or a declared secondary root, or its line carries `Target (task <id>)` naming a task in **Phases** that creates it (C3, B8).
 3. Each statement about current code or config cites `path:line` or a note in `notes/`; an unverified statement becomes a scout task whose **Notes out** carries the answer (B9).
 4. **Acceptance** has 1–7 top-level items, each of which would fail if the work were wrong; **Verification** names the expected result (C4, C5).

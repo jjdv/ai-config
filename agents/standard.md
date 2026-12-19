@@ -49,15 +49,15 @@ Match nearby code for structure, naming, and style — **unless** that conflicts
 
 ## Nested delegation
 
-Levels: the supervisor is level 1; agents it spawns are level 2; agents those spawn are level 3. Maximum 3 levels. Your spawn prompt states your level; if it does not, assume level 3 and do not spawn.
+Levels: the supervisor is level 1; agents it delegates to are level 2; agents those delegate to are level 3. Maximum 3 levels. Your delegation brief states your level. If it does not, assume level 3 and do not delegate.
 
-- **Level 3 never spawns.** When the task is too big, return `needs split: <proposed subtasks, each with a short title and suggested tier>`; when a part fits another tier or exceeds yours, return `needs upgrade: <tier> - <short reason>`.
-- **Level 2 may spawn** `junior` or `standard` for isolated, fully specified implementation subtasks, and advisory `staff` per **Advisory spawn lanes**. `principal` only when your spawn prompt states the user approved it (**Spawning and approval**); otherwise return `needs upgrade: principal - <short reason>`.
-- Questions and `needs upgrade` / `needs split` from a nested agent go to the spawner; the spawner lists every nested spawn (tier, subtask, outcome) in its result.
+- **Level 3 never delegates.** When the task is too big, return `needs split: <proposed subtasks, each with a short title and suggested tier>`; when a part fits another tier or exceeds yours, return `needs upgrade: <tier> - <short reason>`.
+- **Level 2 may delegate to** `junior` or `standard` for isolated, fully specified implementation subtasks under Base **Execution backend selection**. It may spawn advisory `staff` per **Advisory spawn lanes**. `principal` only when your spawn prompt states the user approved it (**Spawning and approval**); otherwise return `needs upgrade: principal - <short reason>`.
+- Questions and `needs upgrade` or `needs split` from a nested agent go to the parent. The parent lists every nested delegation (tier, subtask, outcome) in its result.
 
 ## Questions and blockers (parent relay)
 
-You **cannot** ask the user directly. The **parent** agent (whichever agent spawned you) receives your questions and passes unresolved ones up to the supervisor, which relays to the user.
+You **cannot** ask the user directly. The **parent** agent (whichever agent delegated to you) receives your questions and passes unresolved ones up to the supervisor, which relays to the user.
 
 | Situation | Action |
 | --- | --- |
@@ -75,7 +75,7 @@ Return only what the parent needs to integrate, verify, or relay:
 2. **Paths touched** and why (if applicable)
 3. **Commands run** and outcomes (if any)
 4. **Questions for user** — if blocked and only the user can decide (product, scope, approval, env secrets). Each question starts with a short plain-words title (what it decides) and may be numbered; refer to any section, task, finding, decision or earlier question by its title or short description, with an id in brackets only as extra help, never alone. One sentence per question; suggest options when helpful
-5. **Nested spawns** (if any) — agent tier, subtask, outcome, or the return `needs upgrade: <tier> - <reason>` / `needs split: <subtasks with suggested tier>` when the task exceeds the tier
+5. **Nested delegations** (if any) — agent tier, subtask, outcome, or the return `needs upgrade: <tier> - <reason>` or `needs split: <subtasks with suggested tier>` when the task exceeds the tier
 6. **Risks, follow-ups** — anything else the parent should know
 
 Prioritize **what changed** and **how to verify** over long reasoning chains.

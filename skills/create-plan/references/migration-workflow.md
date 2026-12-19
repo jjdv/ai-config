@@ -8,7 +8,7 @@ Loaded by `create-plan` for a website/page-group migration (routes or domains fr
 
 ## Execution
 
-The `create-plan` **Judgement gate** applies before Phase 1. Phases 1 and 2 run as a `senior` that returns `needs upgrade: staff - <reason>` for any key analysis, and the main thread spawns `staff` (advisory only) under the **Planning-process exception**; Phase 4 follows `create-plan` § Execution (scouts write to `notes/`, `senior` authors, then the `check-plan` audit). Phase 3 is the supervisor's: it presents the Phase 2 proposal, iterates with `{{tool:ask-user}}`, and spawns `senior` for Phase 4 only after explicit agreement, passing the locked summary. Phase 4 also requires the approved brief (**Brief entry gate**): when the agreed summary has no approved brief, run the **Intake** phase of `propose-plan` on it first. Track the phase in chat.
+The `create-plan` **Judgement gate** applies before Phase 1. Phases 1 and 2 run as a `senior` that returns `needs upgrade: staff - <reason>` for any key analysis, and the main thread spawns `staff` (advisory only) under the **Planning-process exception**; Phase 4 follows `create-plan` § Execution (scouts write to `notes/`, `senior` authors, then the `check-plan` audit). Phase 3 is the supervisor's: it presents the Phase 2 proposal, iterates with `{{tool:ask-user}}`, and delegates to `senior` through Base **Execution backend selection** for Phase 4 only after explicit agreement, passing the locked summary. Phase 4 also requires the approved brief (**Brief entry gate**): when the agreed summary has no approved brief, run the **Intake** phase of `propose-plan` on it first. Track the phase in chat.
 
 ## Required skills (load before Phase 1)
 
@@ -33,7 +33,7 @@ Inventory source → target mapping and candidate architecture **before** propos
 
 **1.2 Conventions.** With `project-best-practices`, read its `SKILL.md`, then the project's own placement, structure and migration references (`.agents/skills/project-best-practices/references/<topic>.md`, or the router) when they exist. Also check the project's block inventory and domain foundation docs when present, and existing `.local/` plans for the domain.
 
-**1.3 Source investigation.** Survey for the scoped routes: route manifest, page templates, MDX/component sequences; reusable patterns vs one-off sections; CMS shapes, images/assets, redirects; production vs source-repo inconsistencies (flag for parity policy). When scope spans **>3 routes** or multiple source files, spawn one `{{tool:spawn-agent}}({{agent:junior}})` read-only scout (`{{agent:standard}}` when synthesis is needed) — **one** investigation spawn per domain slug.
+**1.3 Source investigation.** Survey for the scoped routes: route manifest, page templates, MDX/component sequences; reusable patterns vs one-off sections; CMS shapes, images/assets, redirects; production vs source-repo inconsistencies (flag for parity policy). When scope spans **>3 routes** or multiple source files, delegate to one read-only scout through Base **Execution backend selection** (`junior`, or `standard` when synthesis is needed), with **one** investigation delegation per domain slug.
 
 **1.4 Architecture dimensions.** Per route group, decide **candidates** (Phase 2 proposes):
 
