@@ -1,6 +1,6 @@
 ---
 name: propose-plan
-description: Elaborate an initial idea into a decision-complete plan brief covering architecture, data structures, UX, UI, performance, security and other relevant aspects. Settles decisions level by level (product and system shape, architecture, design detail), researching each level with tiered subagents once the level above is settled, asks the user to decide every open direction with ask-questions (each with a recommendation), records decisions in a brief, then hands off to create-plan. Use when the user has an idea, feature or initiative that needs shaping before a plan is written, or asks to propose, design or elaborate a plan.
+description: Elaborate an initial idea into a decision-complete plan brief covering architecture, data structures, UX, UI, performance, security and other relevant aspects. Settles decisions level by level (product and system shape, architecture, design detail), researching each level with tiered subagents once the level above is settled, under a recommended `senior` supervisor who classifies decisions and consults `staff`/`principal` as the model in this skill requires, asks the user to decide every key direction with ask-questions (each with a recommendation), records decisions in a brief, then hands off to create-plan. Use when the user has an idea, feature or initiative that needs shaping before a plan is written, or asks to propose, design or elaborate a plan.
 ---
 
 # Propose plan
@@ -11,38 +11,41 @@ description: Elaborate an initial idea into a decision-complete plan brief cover
 
 Turn an idea into a **plan brief**: every key detail specified, every key decision made by the user, every key open question closed. The last step runs `create-plan` on that brief.
 
-## Judgement gate
+## Supervisor recommendation
 
-Run the **Judgement gate** of the **Planning-process exception** (`delegation` skill) before any delegation, tool call or brief write.
+A `senior` supervisor is recommended for plan creation (and for replans that re-enter this skill). Recommend a `senior` supervisor; do not block on it and do not stop before any delegation, tool call or brief write because the supervisor is not on a judgement tier. A non-`senior` supervisor may still run this skill, but the consultations in **Levels and aspects**, **Roles** and the phases remain required. The supervisor classifies each decision, proposes `staff` versus `principal` for key decisions subject to user confirmation, spawns the consultations under the **Planning-process exception** (`delegation` skill), and records goal refinements, classifications, consultations, decisions and any override of a binding `staff` technical decision (with its rationale) in the brief as **Plan brief format** defines.
 
 ## Levels and aspects
 
 Level definitions, the placement rule and the aspect catalogue are in `references/levels-and-aspects.md`; read it before phase 2.
 
-Asking by level:
+Asking and consultation by level:
 
-| Level | Asking |
+| Level | Asking and consultation |
 | --- | --- |
-| 1. Product and system shape | Ask every key-impact decision |
-| 2. Architecture | Ask every key-impact decision |
-| 3. Design detail | Ask every key-impact decision; implementation details are not asked |
+| 1. Product and system shape | Ask every key-impact decision; consult `staff` on significant non-key decisions |
+| 2. Architecture | Ask every key-impact decision; consult `staff` on significant non-key decisions |
+| 3. Design detail | Ask every key-impact decision and every significant non-key decision; technical details beyond the `senior` supervisor's competence are decided bindingly by `staff` and are not asked as choices |
 
-The two classes apply at every level. **Key impact** means a choice that changes feature behaviour, performance, UX/DX, security, a success criterion, a constraint or another key aspect. **Implementation detail** is any other choice: how the agreed design is built, such as naming, module placement, helper choice or data-access shape within an agreed model. Test: if another option could change the main goal, a non-goal, the behaviour the user sees or a key aspect, it is key impact; when unsure, it is key impact.
+The supervisor classifies every decision at every level into one of these classes; a thinker may propose a class, but the supervisor's classification governs and is recorded:
 
-Key-impact choices always go to `ask-questions`, recommended option first with its reason, even when one direction looks dominant, and are never recorded as `advised`. Implementation details are not asked: one with a clearly dominant direction is recorded as `advised` with its reason; one that needs a second opinion is decided by the aspect's `staff` thinker in phase 4 and recorded as `advised`.
+- **Key impact** means a choice that changes feature behaviour, performance, UX/DX, security, a success criterion, a constraint or another key aspect. Test: if another option could change the main goal, a non-goal, the behaviour the user sees or a key aspect, it is key impact; when unsure, it is key impact. Key-impact choices are proposed and discussed with `principal`, or with `staff` for less complex or small/narrow plans or decisions (the supervisor proposes the tier, subject to user confirmation); they always go to `ask-questions`, recommended option first with its reason, even when one direction looks dominant, are never recorded as `advised`, and the user is the main direction-steering unit and decision maker.
+- **Significant non-key** is a choice that is not key impact but still significantly impacts the final solution or an important part of it (for example a component boundary, data shape or flow inside an agreed direction, where the options would lead to materially different build work). It is consulted with `staff`, who provides the decision proposal; the user approves or amends it in consultation with `staff` (phase 5), and it is recorded as `user`.
+- **Technical beyond `senior` competence** is a remaining technical detail whose complexity or importance goes beyond the `senior` supervisor's competence. It is consulted with `staff`, and `staff` makes a binding decision for it; it is not asked as a choice and is recorded as `advised` with the classification, the consultation and the binding reason. The user may override a binding decision; the supervisor records the override and its rationale, and the amended decision is then recorded as `user`.
+- **Implementation detail** is any other choice: how the agreed design is built, such as naming, module placement or helper choice within an agreed model, within the supervisor's competence. It is not asked: one with a clearly dominant direction is settled by the supervisor (or the `senior` author) and recorded as `advised` with its reason; one that needs a second opinion is taken to the aspect's `staff` thinker in phase 4 and recorded as `advised` unless the supervisor classifies it technical beyond `senior` competence above.
 
 ## Roles
 
 | Who | Does |
 | --- | --- |
-| Main thread (supervisor) | Dialogue with the user, `ask-questions` rounds, relay, delegation per **base** |
+| Supervisor (recommended `senior`; soft fallback to a non-`senior` supervisor, consultations still required) | Dialogue with the user, goal refinement with `staff` and the user, classification of every decision, proposing `staff` versus `principal` for key decisions subject to user confirmation, spawning consultations, `ask-questions` rounds, relay, delegation per **base** |
 | `junior` | Pure lookups and fact sheets from the codebase, docs and the internet; brief file upkeep and decision log from a decision-complete spec |
 | `standard` | Survey or shallow scan that needs synthesis; bounded brief sections within a given structure |
-| `senior` | Consolidation of the brief (phase 6 step 1) and brief consistency; never spawns `staff` or `principal` |
-| `staff` | Key thinking, proposals and second opinions on implementation details (thinkers and the phase 6 reviewer), spawned by the main thread under the **Planning-process exception**; no product implementation |
-| `principal` | Advisory only for highest-complexity slices, spawned by the main thread under the **Planning-process exception**; no product implementation |
+| `senior` as delegated author/consolidator | Consolidation of the brief (phase 6 step 1) and brief consistency when delegated the consolidation; never spawns `staff` or `principal`, returns `needs upgrade` to the supervisor |
+| `staff` | Goal refinement with the supervisor and user; key thinking for less complex or small/narrow decisions; decision proposals for significant non-key decisions; binding decisions for technical details beyond `senior` competence; second opinions on implementation details (thinkers and the phase 6 reviewer), spawned by the supervisor under the **Planning-process exception**; no product implementation |
+| `principal` | Advisory only for key decisions on complex or high-impact slices, proposed by the supervisor and spawned by the supervisor under the **Planning-process exception** after user confirmation of the proposed tier; no product implementation |
 
-Subagents cannot ask the user: they return **draft questions** (decision, context, options, recommendation). The main thread asks them and relays answers in the next delegation. A `needs upgrade` return from a `senior` goes to the main thread, which makes the spawn.
+Subagents cannot ask the user: they return **draft questions** (decision, context, options, recommendation). The supervisor asks them and relays answers in the next delegation or consultation. A `needs upgrade` return from a delegated `senior` goes to the supervisor, which makes the spawn.
 
 ## Tier selection
 
@@ -57,13 +60,13 @@ Pick per aspect and level from importance, complexity and blast radius, not once
 | Key thinking, review of the consolidated brief | `staff` |
 | Well-scoped aspect of high complexity: subtle interactions, hard trade-offs, intricate logic where `staff` would likely fail; or a critical, high-impact decision that is hard to reverse (core architecture, security model, data model migration, performance-critical paths), or the hardest deep problem in a bounded scope | `principal` |
 
-Default for key thinking: `staff`, escalating to `principal` only for the criteria above; the main thread spawns it with no per-spawn approval in this process (**Planning-process exception**). Size or breadth alone is never a reason: split a large aspect into smaller thinkers for `staff`. Never spend a high tier on data gathering.
+Default for key thinking: `staff` for less complex or small/narrow decisions, `principal` only for the criteria above; for a key decision the supervisor proposes the tier and spawns it under the **Planning-process exception** only after the user confirms that proposal. Size or breadth alone is never a reason: split a large aspect into smaller thinkers for `staff`. Never spend a high tier on data gathering.
 
 ## Splitting for cost
 
 Gathering stays on the cheap tier and judgement on the expensive one:
 
-1. **Gather** (`junior`, or `standard` for synthesis): a bounded fact sheet with sources and paths, facts only, no recommendations. The thinker delegates the gather through Base **Execution backend selection** under the **Planning-process exception**; the main thread does not pre-gather for a judgement spawn.
+1. **Gather** (`junior`, or `standard` for synthesis): a bounded fact sheet with sources and paths, facts only, no recommendations. The thinker delegates the gather through Base **Execution backend selection** under the **Planning-process exception**; the supervisor does not pre-gather for a judgement spawn.
 2. **Think** (`staff` by default, `principal` by complexity): the thinker gathers within **Authorization**, then decides from its evidence.
 
 Facts only the user can supply return as **draft questions** for the main thread to relay.
@@ -82,9 +85,9 @@ Look for parallel work at every phase, then decide per set of tasks:
 
 1. Restate the idea in one paragraph and fix the **project root**. An idea from an `assess-scope` report takes its findings, ids, evidence and agreed improvements from the conversation as input.
 2. Delegate to one `standard` to survey the project context (conventions, existing architecture, relevant code, prior decisions) and return a fact sheet with proposed `<slug>`.
-3. Draft the main goal and non-goals from the idea and ask the user to confirm or change them with `ask-questions` (recommended option first, with its reason). Ask other questions only when they block decomposition (success criteria, hard constraints).
-4. Record the confirmed main goal and non-goals as the brief's first section (junior upkeep, status `draft`).
-5. Re-entry from `create-plan` (its **Design-complete gate**): when a plan audit or replan returns a key-impact question, set the brief to `draft`, look up the decision's level in the level map and enter at phase 5 for that level. Phase 4 re-runs only for aspects the answer changes downstream, then phases 6 and 7 run again. Only the returned questions are asked, in that level's round.
+3. Refine the main goal and non-goals with `staff` together with the user: take the goal as proposed from the user, spawn a `staff` goal-refinement consultation under the **Planning-process exception** (brief: the idea and the proposed goal, no pre-gathered evidence), present the refined wording and any alternatives it returns, and ask the user to confirm or change them with `ask-questions` (recommended option first, with its reason). Ask other questions only when they block decomposition (success criteria, hard constraints).
+4. Record the confirmed main goal and non-goals as the brief's first section (junior upkeep, status `draft`), with the goal refinement and its consultation noted there; a contested refinement also gets a decision-log row.
+5. Re-entry from `create-plan` (its **Design-complete gate**): when a plan audit or replan returns a key-impact or significant non-key question, set the brief to `draft`, look up the decision's level in the level map and enter at phase 5 for that level (with phase 4 re-run first where a consultation is needed to form the proposal); a technical detail beyond `senior` competence returns for a binding `staff` decision instead of a question. Phase 4 re-runs only for aspects the answer changes downstream, then phases 6 and 7 run again. Only the returned questions are asked, in that level's round.
 
 ### 2. Aspect decomposition
 
@@ -101,10 +104,10 @@ Look for parallel work at every phase, then decide per set of tasks:
 
 ### 4. Proposal per level
 
-1. The main thread spawns one `staff` thinker per aspect with decisions at this level, in parallel where independent, directly under the **Planning-process exception**. Each prompt passes: idea, confirmed main goal and non-goals, project root, the key directions and decisions already made (locked: the thinker's judgement on implementation details works within them), the aspect's scope limited to this level. It passes no fact sheets: the thinker gathers its own evidence.
-   A thinker that returns `needs upgrade: principal - <reason>` for a slice that meets the **Tier selection** criteria for `principal` makes the main thread spawn `principal` for that slice under the same exception, with no per-spawn approval; size alone never triggers it.
-2. Each thinker returns, in the **proposal format** below, the decisions at its level checked against the confirmed main goal and non-goals; a conflict is reported as a question, never decided. Each decision is either a single justified proposal or **directions of similar value** with a recommendation. The thinker classifies each decision by the test in **Levels and aspects**.
-3. Sort each decision: a key-impact decision goes to phase 5 as a question, even when one direction looks dominant; an implementation detail is recorded as `advised` with its reason and is not asked.
+1. The supervisor classifies the level's decisions from the level map and shallow scan (classes in **Levels and aspects**) and spawns consultations directly under the **Planning-process exception**, in parallel where independent: for key decisions, `principal`, or `staff` for less complex or small/narrow ones, only after the user has confirmed the supervisor's proposed tier (batched per level with the preceding round where one ran, otherwise a short confirmation round before the spawn); for significant non-key decisions and for technical details beyond `senior` competence, one `staff` thinker per aspect. Each prompt passes: idea, confirmed main goal and non-goals, project root, the key directions and decisions already made (locked: the thinker's judgement on implementation details works within them), the aspect's scope limited to this level. It passes no fact sheets: the thinker gathers its own evidence.
+   A thinker that returns `needs upgrade: principal - <reason>` for a slice that meets the **Tier selection** criteria for `principal` makes the supervisor propose `principal` for that slice to the user and, on confirmation, spawn it under the same exception; size alone never triggers it.
+2. Each thinker returns, in the **proposal format** below, the decisions at its level checked against the confirmed main goal and non-goals; a conflict is reported as a question, never decided. Each decision is either a single justified proposal or **directions of similar value** with a recommendation. The thinker proposes a class for each decision by the tests in **Levels and aspects**; the supervisor confirms or revises the classification and records it.
+3. Sort each decision by the supervisor's classification: a key-impact decision goes to phase 5 as a question, even when one direction looks dominant; a significant non-key decision goes to phase 5 as the `staff` proposal for the user to approve or amend in consultation with `staff`; a technical detail beyond `senior` competence is settled by the binding `staff` decision, recorded as `advised` with its reason and not asked (the user may override it in phase 6 step 3 or later, with the rationale recorded); any other implementation detail is recorded as `advised` with its reason and is not asked.
 4. A new aspect reported by a thinker goes through phase 2 step 3 and a shallow scan (phase 3); its decisions are assigned to levels. It is handled at the current level only for decisions assigned to that level; the others are deferred to their level.
 
 Proposal format returned by a thinker:
@@ -126,15 +129,15 @@ Missing facts: <what only the user can supply, or none>
 
 1. Ask one level at a time. Each level's pass is one batched round: every open question of the pass goes to the user in the same turn, as `{{tool:ask-user}}` calls of up to 4 questions each (`ask-questions` Batching for call size). List aspects upstream first; a question whose answer depends on another open question of the pass waits for the next round at this level.
 2. Every question carries a **recommended option**, listed first and marked, with the reason it is recommended.
-3. Ask every key-impact decision with its recommended option first. Implementation details are not asked.
-4. After each round, delegate to `junior` to record answers in the brief's decision log. An answer that changes a downstream aspect or a level assignment re-runs the affected thinkers from the main thread, with the decision. Reopen an already-settled level only if the answer changes its decisions, and re-think downstream aspects.
+3. Ask every key-impact decision with its recommended option first, and every significant non-key decision as its `staff` proposal (recommended option first, with its reason), for the user to approve or amend in consultation with `staff`; where the user amends a `staff` proposal, the supervisor takes the amendment back to `staff` for its view before recording it, unless the user states the amendment as final. Implementation details and binding technical decisions are not asked as choices.
+4. After each round, delegate to `junior` to record answers in the brief's decision log, with each row's Reason carrying the supervisor's classification, the consulted tier and any override rationale. An answer that changes a downstream aspect or a level assignment re-runs the affected thinkers from the supervisor, with the decision. Reopen an already-settled level only if the answer changes its decisions, and re-think downstream aspects.
 5. Repeat the level's round only for questions that waited on an answer in the previous round, until the level has no open direction or open question; then return to phase 4 for the next level. After Level 3, no level has open items.
 
 ### 6. Consolidation
 
-1. Delegate to `senior` to merge all decisions into the brief and run a consistency pass: contradictions, uncovered requirements, decisions without owner aspect, open questions left, and every item in the **Completeness checklist**, including its sweep for related issues.
-2. The main thread spawns a `staff` reviewer directly for the consolidated brief, against the goal and the checklist below. The reviewer returns `needs upgrade: principal - <reason>` only for a specific critical, high-impact decision in the idea; the main thread then spawns `principal` for that decision under the **Planning-process exception**, never because the idea is large. Its findings go back through phase 5.
-3. Present the user a short summary of the decided design and any residual risks. Wait for approval or changes.
+1. Consolidate all decisions into the brief and run a consistency pass: contradictions, uncovered requirements, decisions without owner aspect, open questions left, and every item in the **Completeness checklist**, including its sweep for related issues. The supervisor does this itself when it is the `senior` supervisor; otherwise it delegates the consolidation to `senior` through Base **Execution backend selection**.
+2. The supervisor spawns a `staff` reviewer directly for the consolidated brief, against the goal and the checklist below. The reviewer returns `needs upgrade: principal - <reason>` only for a specific critical, high-impact decision in the idea; the supervisor then proposes `principal` for that decision to the user and, on confirmation, spawns it under the **Planning-process exception**, never because the idea is large. Its findings go back through phase 5.
+3. Present the user a short summary of the decided design, the binding `staff` technical decisions (so the user can override any of them, with the rationale then recorded), and any residual risks. Wait for approval or changes.
 
 ### 7. Handoff to create-plan
 
@@ -198,7 +201,7 @@ Only items the user explicitly deferred, each with owner and blocking task area.
 Fact-sheet summaries with paths and sources.
 ```
 
-Decision `Source` is `user` when the user chose, and `advised` when an implementation detail was settled without asking the user (its reason in the Reason column). A key-impact decision is never `advised`. In chat, a decision, direction or question is named by its title, with its ID in brackets only as extra (e.g. `chosen option [D1]`), never by ID alone.
+Decision `Source` is `user` when the user chose, approved or amended the decision (key-impact and significant non-key decisions, and a binding technical decision the user overrode), and `advised` when an implementation detail or a binding technical decision beyond `senior` competence was settled without asking the user as a choice (its reason in the Reason column). A key-impact decision is never `advised`. The Reason column also carries the supervisor's classification (key, significant non-key, technical beyond `senior` competence, or implementation detail), the tier consulted (`staff` or `principal`, with the user's confirmation for a key decision), and any override of a binding decision with its rationale. In chat, a decision, direction or question is named by its title, with its ID in brackets only as extra (e.g. `chosen option [D1]`), never by ID alone.
 
 ## Completeness checklist
 
@@ -206,8 +209,10 @@ Before status `approved`:
 
 - Every decision has a level and was settled after the level above.
 - Every kept aspect has a decided design and at least one decision-log row or a stated no-decision reason.
-- No key-impact decision is open; each was asked, had a recommendation and a recorded answer.
-- Main goal and non-goals are the brief's first section, user-confirmed, and every level's decisions were checked against them.
+- No key-impact decision is open; each was asked, had a recommendation and a recorded answer, and was proposed and discussed with `principal` or (for less complex or small/narrow ones) `staff`, on the supervisor's user-confirmed tier proposal.
+- No significant non-key decision is open without a `staff` proposal the user approved or amended in consultation with `staff`; every technical detail beyond `senior` competence has a binding `staff` decision recorded, or a recorded user override with its rationale.
+- Main goal and non-goals are the brief's first section, user-confirmed after refinement with `staff` together with the user (the refinement and consultation noted there), and every level's decisions were checked against them.
+- Every decision-log row carries its classification, consulted tier and source per **Plan brief format**.
 - Success criteria and constraints are explicit.
 - Security, performance and failure modes are addressed or dropped with a reason.
 - Verification covers every success criterion.
@@ -221,7 +226,7 @@ Before status `approved`:
 
 Use Base **Execution backend selection** for execution tiers and Base **Spawn policy** for native invocations. For a narrow gather, delegate to `junior` in the foreground with a short description and a self-contained prompt.
 
-- Self-contained prompts: idea, project root, the agent's level (agents the main thread delegates to are level 2, and gatherers a thinker delegates to are level 3), aspect scope, inputs, return format. State what is out of scope and that the agent only reads unless it is the brief writer.
+- Self-contained prompts: idea, project root, the agent's level (agents the supervisor delegates to are level 2, and gatherers a thinker delegates to are level 3), aspect scope, inputs, return format. State what is out of scope and that the agent only reads unless it is the brief writer.
 - Draft questions give a title for every referenced option, decision and item; an ID may follow in brackets, never alone.
 - Thinker prompts include the inputs listed in **Proposal per level** step 1 and the proposal format; they carry no fact sheets, and the thinker gathers its own evidence under the **Planning-process exception**.
 - Brief writer prompts include an Authorization block: project root, may write only `.local/<slug>/`, no commit.
@@ -234,8 +239,9 @@ Use Base **Execution backend selection** for execution tiers and Base **Spawn po
 - Gathering data in the main thread or with a high tier.
 - Asking a question without a recommendation, or one whose options are not of similar value.
 - Asking aspects in parallel rounds when a downstream answer depends on an upstream one.
-- Recording a key-impact choice as `advised` instead of asking it.
-- Asking the user about an implementation detail, or settling one that needs a second opinion without the `staff` thinker.
+- Recording a key-impact choice as `advised` instead of asking it, or settling a key or significant non-key choice without the required `principal`/`staff` consultation and user decision.
+- Spawning `principal` for a key decision without the user having confirmed the supervisor's proposed tier, or skipping the consultations because the supervisor is not `senior` (the soft fallback keeps them required) or stopping the process solely because the supervisor is not `senior` or not on a judgement tier.
+- Asking the user to choose an ordinary implementation detail or a technical detail beyond `senior` competence as if it were only advisory, instead of recording the dominant direction or the binding `staff` decision (subject to a recorded user override); or settling a detail that needs a second opinion without the `staff` thinker.
 - Deferring or dropping a related issue (**Completeness checklist**).
 - Settling any level before the main goal and non-goals are user-confirmed.
 - Two agents writing the brief at once.
