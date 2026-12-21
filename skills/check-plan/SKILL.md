@@ -115,7 +115,7 @@ Read each open task (plan row and linked task file). A task is **small**: one ou
 
 | ID | Check | Pass when |
 | --- | --- | --- |
-| C1 | **One outcome** | Summary is one concrete deliverable a reviewer can sign off; not joined by "and" across unrelated outcomes (tokens and layout and CMS and parity) |
+| C1 | **One outcome** | Summary is one concrete deliverable a reviewer can sign off; not joined by "and" across unrelated outcomes (tokens and layout and CMS and parity); its correct result is pinnable by one single-scope test (one command, one behavior/interface, one failure mode; parametrized cases of one behavior count as one scope), typically ≤10–15 test cases — needing a second scope or distinctly more cases means the task is oversized and must be split at the behavior boundary |
 | C2 | **One session** | One delegation to its Agent, no planned follow-up delegation for the same ID |
 | C3 | **Scope within 8 paths** | Scope lists expected files or areas, at most 8 primary paths, or one cohesive subsystem; not 3+ unrelated subsystems. Counted mechanically as distinct backticked paths in **Scope** |
 | C4 | **Acceptance check** | Task has an acceptance check or verification command with its expected result (mechanical: an **Acceptance** list or **Verification** content exists) |
@@ -126,7 +126,7 @@ Read each open task (plan row and linked task file). A task is **small**: one ou
 | C9 | **Decision references** | Every open task's `Decisions` line (task file) lists the Decision IDs it implements, touches or must not violate, or `none` with a one-line reason; every listed ID exists in **Decisions**; design choices are not left to the executor (line presence and IDs are mechanical) |
 | C10 | **Notes in** | Every `Notes in` entry refers to a note that exists on disk or is listed in the `Notes out` of an **earlier** task in **Implementation order** |
 | C11 | **Notes out** | Every `Notes out` path lies in the plan's `notes/` folder; no scout or analysis task omits `Notes out` |
-| C12 | **Agent field** | Every task row in **Phases** has an **Agent** value that follows the task-to-tier mapping (lowest tier that fits) |
+| C12 | **Agent field** | Every task row in **Phases** has an **Agent** value that follows the task-to-tier mapping (lowest tier that fits); for every Agent above `junior` the auditor can state the concrete remaining decision and its tier-scope trigger in one sentence (`junior`: mechanical/settled), otherwise fail toward sharpening the task or its **Decisions**, or splitting |
 | C13 | **Agent approvals** | Every task with a `principal` Agent has a row in `## Agent approvals` with a user-agreed date and a justification citing a task-to-tier mapping criterion (highest-complexity bounded slice, critical high-impact choice among options, or hardest bounded root-cause diagnosis); a justification citing size or breadth alone fails; none are unapproved |
 | C14 | **Blocked tasks** | Any ⏸ task has its reason in **Open questions** or the phase row, and is not listed in **Implementation order** ahead of its unblock |
 | C15 | **Runnable next task** | At least one delegable open task passes C1–C19, or the plan is legitimately `complete` |
@@ -141,7 +141,7 @@ A vertical slice (one data query → props → UI path, tokens plus styles for o
 
 `create-plan` authors against this list: after each phase it writes, the author runs the mechanical script, then checks each task it wrote or changed against the items below and fixes every miss before the next phase. Each item restates the check IDs it cites; the IDs stay authoritative.
 
-1. One outcome, one delegation, one primary verification path (C1, C2, C6).
+1. One outcome, one delegation, one primary verification path; result pinnable by one single-scope test (typically ≤10–15 cases), else split before proceeding (C1, C2, C6).
 2. Scope names at most 8 distinct backticked paths; every path containing `/` exists under the project root or a declared secondary root, or its line carries `Target (task <id>)` naming a task in **Phases** that creates it (C3, B8).
 3. Each statement about current code or config cites `path:line` or a note in `notes/`; an unverified statement becomes a scout task whose **Notes out** carries the answer (B9).
 4. **Acceptance** has 1–7 top-level items, each of which would fail if the work were wrong; **Verification** names the expected result (C4, C5).
@@ -150,7 +150,7 @@ A vertical slice (one data query → props → UI path, tokens plus styles for o
 7. **Goal** traces to a brief goal, success criterion or decision-log entry and serves no non-goal (G2, G3).
 8. **Notes in** and **Notes out** resolve to files that exist or are produced by an earlier task (C10, C11).
 9. Tasks with code or durable product impact carry **Docs impact** (C18).
-10. The agent value follows the task-to-tier mapping (C12).
+10. The agent value follows the task-to-tier mapping; decision + trigger statable in one sentence above `junior`, per C12.
 11. Open text cites no superseded or retired task or Decision ID (A21).
 
 ### D — Conditional (when the plan claims them)

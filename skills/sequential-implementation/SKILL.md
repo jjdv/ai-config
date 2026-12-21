@@ -48,7 +48,7 @@ Repeat until a stop condition applies:
 
 1. **Pick** the first runnable task in **Implementation order**.
 2. **Re-read** the plan's **Goal and non-goals** and the full **Decisions** table, then its plan row, its task file (its `Decisions` line names the Decisions to cite) and the notes in its `Notes in`.
-3. **Write the spec** per **Delegation**: files, exact change, interfaces, out of scope, verification command, only the context needed. For **user-facing surfaces** (UI or CLI), require the task's Agent to run **`internal-ux-pass`** (internal pass before the first product edit) and name that skill in the delegation spec. If you cannot write a spec the task's Agent can execute, it is a plan issue: go to **Replan flow**.
+3. **Write the spec** per **Delegation**: files, exact change, interfaces, out of scope, verification command, only the context needed. For **user-facing surfaces** (UI or CLI), require the task's Agent to run **`internal-ux-pass`** (internal pass before the first product edit) and name that skill in the delegation spec. If you cannot write a spec the task's Agent can execute, it is a plan issue: go to **Replan flow**. Likewise, if the task as written is oversized by test scope — its correct result is not pinnable by one single-scope test (typically ≤10–15 cases) even though a spec can be written — treat it as a plan issue and go to **Replan flow** (split) instead of delegating it oversized.
 4. **Delegate** to the task's Agent with the prompt below (complete the **Supervisor delegation checklist** first).
 5. **Verify** deliverables: paths touched, verification command result, diff free of redundant comments (have them removed), drive-by churn, rule violations, and the diff checked against the full **Decisions** table (cited or not) and the **non-goals**; when `project-best-practices` exists, compliance with it; when source files changed, the **code** user rule checklist; when the task scope or diff matches **`documentation`** **Do persist**, updated doc paths or explicit **N/A** with reason per **Post-change sync (mandatory)**.
 6. **Update the plan** (Progress tracking), then decide the next action (After a task).
@@ -107,7 +107,7 @@ When the recorded **Agent** is `junior`, `standard`, or `senior`, delegate to th
 
 Task Agents run as level 2 (this supervisor is level 1): per **Delegation** they may delegate subtasks, or return `needs split` / `needs upgrade`.
 
-Use the recorded Agent; escalation per **Delegation** step 4 may select the lowest fitting higher tier, routed the same way. Update the recorded **Agent** before execution and re-audit structural plan changes; `junior` through `senior` upgrades do not require user approval.
+Use the recorded Agent; when writing the spec the executing supervisor may adjust it down or up to the lowest fitting tier (`junior`–`senior` without approval; `principal` only with recorded approval), updating the record before execution and re-auditing structural plan changes; escalation per **Delegation** step 4 is routed the same way.
 
 ## Returns from an executing agent
 

@@ -46,7 +46,7 @@ On every new user prompt, classify before any tool call: answers needing only ge
 
 ## Delegation (mandatory)
 
-**Task-to-tier mapping.** Choose the lowest tier that can make the remaining decisions. Repair vague specs before raising the tier. File count and verification effort do not decide tier.
+**Task-to-tier mapping.** Choose the lowest tier that can make the remaining decisions — name the concrete remaining decision and its tier-scope trigger, else repair the spec first. File count and verification effort do not decide tier.
 
 | Tier | Scope |
 | --- | --- |
@@ -68,7 +68,7 @@ On every new user prompt, classify before any tool call: answers needing only ge
 
 **Planning-process exception.** While running `propose-plan` or `create-plan` (every mode, including extend, re-sync and replan), the user's authorization of that process lets the main thread spawn `staff` and `principal` directly, with no per-spawn approval for `principal` (the supervisor's proposed consulted tier for a key decision still requires user confirmation before that consultation is spawned). The senior agent is the recommended supervisor for the process — a soft fallback, so a non-senior supervisor may run it and it is never a blocking condition. The goal-refinement and decision consultations with `staff` and `principal` remain required, classified by the supervisor, with the consulted tier for key decisions confirmed by the user, per the `delegation` skill. The `delegation` skill sets the limits.
 
-**Scout, split, and verify.** First scout read-only by area, using the lowest fitting tier and gathering project conventions where applicable, including `.agents/skills/project-best-practices/SKILL.md` and `.context/index.md` when present. Scout again only for new areas. Decide scope from findings before implementation. One delegation per scoped subtask. Sequence work on shared files; independent tasks may run in parallel. After implementation, delegate a senior combined-diff review. Parents verify paths touched and results before completion.
+**Scout, split, and verify.** First scout read-only by area, using the lowest fitting tier and gathering project conventions where applicable, including `.agents/skills/project-best-practices/SKILL.md` and `.context/index.md` when present. Scout again only for new areas. Decide scope from findings before implementation. One delegation per scoped subtask. A subtask is acceptably sized when a single-scope test (typically ≤10–15 cases, parametrized cases of one behavior counting as one scope) fully pins its correct result; needing a second scope or distinctly more cases means split at the behavior boundary. Sequence work on shared files; independent tasks may run in parallel. After implementation, delegate a senior combined-diff review. Parents verify paths touched and results before completion.
 
 **Prompts and relay.** Include tier and why it fits, level, spec or brief, authorization, comments and naming constraints. Only the supervisor reaches the user: relay nested questions and approval requests, wait for the answer, then resume. Report one combined result after all planned and running agents finish, except when relaying questions or approval blockers. For a pasted task list, keep a checklist with titles and IDs. Continue to the next sequential chunk without asking only when the user said to continue.
 
