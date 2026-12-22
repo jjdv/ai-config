@@ -181,6 +181,8 @@ Emit a gate pause proactively when a stop condition applies, the next milestone 
 
 Delegate a read-only subagent to extract runbook commands when needed — classify them into A/B/C; operator commands go under **Your steps**, agent commands execute in **B**.
 
+**Waiver / reclassification:** classification at relay time governs over the plan's lettering — if a step the plan puts in **A**/**C** passes the **instructions** **Classification test**, run it as **B** (or B-before-A before the first operator message) yourself. When the user waives an operator step ("do it yourself"), run it the same way, record the waiver and the result in `gate-results.md`, and do not ask for paste-back of output you produced. Genuinely operator-only steps (secrets, live prod, irreversible external effects, human-only UI/approval) still wait for the user unless they explicitly waive after seeing the steps.
+
 For metadata the user needs in **Situation** (not a substitute for **Your steps**): gate title, place in plan, purpose, what unblocks (by **title**).
 
 Group compatible gates into one session when the plan groups them. Do not ask the user to edit plan files or `gate-results.md`.
