@@ -41,6 +41,7 @@ always: false
 - **DRY:** do not repeat the same knowledge; extract only when copies would change for the same reason — not lookalike code with different reasons.
 - **Don't Make Me Think:** names, layout, and control flow should be obvious at the call site; if a reader has to decode, rename or restructure first.
 - Prefer **immutable-by-default** for values you don't mutate; mutation should be visibly localized.
+- **As intended:** build flows, processes and data structures the way the used or newly implemented tools, helpers, libraries and applications intend; workarounds fighting that design are exceptions — minimal, isolated and justified — not the default.
 
 ## Checklist before finishing
 
@@ -49,5 +50,6 @@ always: false
 - [ ] **Units** are small enough to hold in memory; oversized functions warrant extraction.
 - [ ] **KISS / DRY:** no extra abstraction; duplicated knowledge is extracted, coincidental similarity is not.
 - [ ] **SOLID-lite:** one reason to change per unit; callers depend on interfaces/types, not hidden globals.
+- [ ] **Intended design:** flows and data structures follow intended use; any workaround fighting it is minimal, isolated and justified.
 - [ ] **Project best practices:** if `.agents/skills/project-best-practices/SKILL.md` exists in the project root, it was read before the edit and the diff complies with it.
 - [ ] Diff matches the **task** — no drive-by churn on unrelated identifiers or structure.

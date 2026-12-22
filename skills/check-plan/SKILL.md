@@ -1,6 +1,6 @@
 ---
 name: check-plan
-description: Single owner of plan readiness rules, used by create-plan (authoring audit) and sequential-implementation (pre-flight). Verifies an implementation plan is handoff-ready for sequential-implementation in a fresh chat — structure, Goal and non-goals, Decisions columns and Change log sections, approved brief link and traceability (goal and decisions carried from the brief), open-only implementation order, linked task and note files, small tasks with acceptance checks and bounded scope, agents (principal user-agreed), autonomy/scope when claimed. Invoke with the plan file path. Read-only audit; use create-plan to fix gaps.
+description: Single owner of plan readiness rules, used by create-plan (authoring audit) and sequential-implementation (pre-flight). Verifies an implementation plan is handoff-ready for sequential-implementation in a fresh chat — structure, Goals and non-goals, Decisions columns and Change log sections, approved brief link and traceability (goal and decisions carried from the brief), open-only implementation order, linked task and note files, small tasks with acceptance checks and bounded scope, agents (principal user-agreed), autonomy/scope when claimed. Invoke with the plan file path. Read-only audit; use create-plan to fix gaps.
 ---
 
 # Check plan
@@ -52,7 +52,7 @@ One audit run reports **every** finding within its mode's scope (§ Audit modes)
 
 | Mode | Scope | Used when |
 | --- | --- | --- |
-| **Full** | Every check over every task and every Decision | The first audit of a plan; any audit after a change to the brief, **Goal and non-goals**, **Phases** or **Implementation order** |
+| **Full** | Every check over every task and every Decision | The first audit of a plan; any audit after a change to the brief, **Goals and non-goals**, **Phases** or **Implementation order** |
 | **Delta** | The prior **Findings** rows (re-checked), the tasks and Decisions touched since the previous audit, and the mechanical script over the whole plan | Every audit after the first, until the final full audit |
 | **Final full** | Same as **Full** | Once, before the verdict `READY`, after the last delta run has no fail findings |
 
@@ -89,7 +89,7 @@ Name checks, findings, tasks, decisions and sections by title or short plain-lan
 | A15 | **Decision Affects** (**warn**) | Each Decision's **Affects** list names every open task whose task file or plan row cites that Decision; `all ...` wording covers every task. Superseded Decisions are skipped (mechanical) |
 | A16 | **Superseded log rows** (**warn**) | A **Change log** row whose change a later row reverses or replaces is marked superseded (for example `Superseded by <date>` in its Change cell) |
 | A17 | **Plan progress delegation** (**warn**) | **Plan maintenance** or **Fresh chat handoff** includes a **Plan progress delegation** line or template: anchored plan path, allowed writes limited to the plan directory (not ".local only" across repos), and the same **Forbidden** search rule as `sequential-implementation` |
-| A18 | **Goal and non-goals** | `## Goal and non-goals` exists and is non-empty, holding the main goal and non-goals copied from the brief (verbatim match is G5) |
+| A18 | **Goals and non-goals** | `## Goals and non-goals` exists and is non-empty, holding the main goals and non-goals copied from the brief, including the standing clean-solution goal (verbatim match is G5) |
 | A19 | **Decisions columns** | The `## Decisions` table header is exactly ID, Decision, Reason, Source, Brief ref, Affects; row contents are checked by G4 and G6 |
 | A21 | **Retired references** | Open task summaries, open task file text and live **Decisions** rows (including their **Affects**) do not cite a superseded or retired task or Decision by ID; the history stays in **Change log** (mechanical) |
 
@@ -130,7 +130,7 @@ Read each open task (plan row and linked task file). A task is **small**: one ou
 | C13 | **Agent approvals** | Every task with a `principal` Agent has a row in `## Agent approvals` with a user-agreed date and a justification citing a task-to-tier mapping criterion (highest-complexity bounded slice, critical high-impact choice among options, or hardest bounded root-cause diagnosis); a justification citing size or breadth alone fails; none are unapproved |
 | C14 | **Blocked tasks** | Any ⏸ task has its reason in **Open questions** or the phase row, and is not listed in **Implementation order** ahead of its unblock |
 | C15 | **Runnable next task** | At least one delegable open task passes C1–C19, or the plan is legitimately `complete` |
-| C16 | **No contradictions** | No two statements contradict each other across **Decisions**, the plan's **Change log** and the task files (for example a Decision value that a task contradicts, a task acceptance that a later Change log row reversed, two tasks owning the same outcome with different values); each contradiction is one finding naming both locations |
+| C16 | **No contradictions** | No two statements contradict each other across **Decisions**, the plan's **Change log** and the task files (for example a Decision value that a task contradicts, a task acceptance that a later Change log row reversed, two tasks owning the same outcome with different values; a task or **Decisions** data-structure or implementation-option choice that fights intended design without explicit justification in the cited **Decisions** Reason (recorded in the brief first) contradicts the standing clean-solution goal); each contradiction is one finding naming both locations |
 | C17 | **Acceptance commands verified** (**warn**) | Every command named in a task's **Acceptance** is run by that task's **Verification**, or is covered by the plan's verification gate that the task cites |
 | C18 | **Docs acceptance** | Tasks with code or durable product impact include **Docs impact** (updated paths or **N/A** with reason per **`documentation`** **When not to write files**); pure docs-only tasks may omit **Docs impact** |
 | C19 | **Decision acceptance** | Each Decision on a task's `Decisions` line has at least one **Acceptance** item that would fail if the task contradicted it, or a one-line reason it is not testable at task level (covered by final review). Mechanical part: the Decision ID appears in an Acceptance item or in a `Not testable at task level` line |
@@ -192,15 +192,15 @@ Inspect existing task files, handoffs, maintenance, approvals, open questions an
 
 ### G — Approved brief (mandatory)
 
-The brief is the `propose-plan` output at `.local/<slug>/brief.md`: its main goal and non-goals, success criteria, and decision log. Key-impact and implementation detail have the meanings given in `propose-plan` § Levels and aspects.
+The brief is the `propose-plan` output at `.local/<slug>/brief.md`: its main goals and non-goals, success criteria, and decision log. Key-impact and implementation detail have the meanings given in `propose-plan` § Levels and aspects.
 
 | ID | Check | Pass when |
 | --- | --- | --- |
-| G1 | **Approved brief linked** | Context references link `.local/<slug>/brief.md`; the file exists, has frontmatter `status: approved`, and has the `## Main goal and non-goals` and `## Decision log` sections |
-| G2 | **Brief goal trace** | Each open task's **Goal** line names the part of the brief's main goal or one of its success criteria it serves, or cites a Decisions row that restates a brief decision-log entry; a task that traces to neither fails |
+| G1 | **Approved brief linked** | Context references link `.local/<slug>/brief.md`; the file exists, has frontmatter `status: approved`, and has the `## Main goals and non-goals` and `## Decision log` sections |
+| G2 | **Brief goal trace** | Each open task's **Goal** line names the part of the brief's main goals or one of its success criteria it serves, or cites a Decisions row that restates a brief decision-log entry; a task that traces to neither fails |
 | G3 | **Brief non-goals** | No open task's Goal, In scope or Acceptance delivers or requires a brief non-goal, and no phase name does |
 | G4 | **Decisions agree with brief** | No Decisions row contradicts a brief decision-log entry; every Decisions row that settles a key-impact choice has a brief decision-log row with Source `user`, so the choice was asked and recorded first; every Decisions row that settles an implementation detail has a brief decision-log row with Source `advised` and a Reason; no key-impact choice has Source `advised` |
-| G5 | **Goal and non-goals verbatim** | The plan's `## Goal and non-goals` matches the brief's `## Main goal and non-goals` section word for word (goal sentence and non-goals list); any difference fails, because the brief wins |
+| G5 | **Goals and non-goals verbatim** | The plan's `## Goals and non-goals` matches the brief's `## Main goals and non-goals` section word for word (main-goal sentence, standing clean-solution goal and non-goals list); any difference fails, because the brief wins |
 | G6 | **Brief decisions carried** | Every decision-log row of the approved brief appears as a plan **Decisions** row whose **Brief ref** is that row's ID, with Decision, Reason and Source copied word for word; every **Decisions** row's **Brief ref** names an ID in the brief's decision log |
 | G7 | **Complete coverage** | Every success criterion is served by an open or complete task, and every aspect's **Design by aspect** section is served by an open or complete task or carries a stated no-change reason in the brief; every non-goal for an unrelated issue states its reason; no TODO or "later" item in the plan stands for a related issue |
 

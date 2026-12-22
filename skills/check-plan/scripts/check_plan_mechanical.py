@@ -20,7 +20,8 @@ ACCEPTANCE_ITEM = re.compile(r"^(?:[-*]|\d+\.)\s")
 EMPTY_VALUES = {"", "-", "—", "none", "n/a"}
 NONE_DECISION = re.compile(r"^none\b[\s:;,.\-—–]*(.*)$", re.IGNORECASE)
 SCOUT_SUMMARY = re.compile(r"^(Scout|Retro|Final)\b", re.IGNORECASE)
-GOAL_SECTION = "Goal and non-goals"
+GOAL_SECTION = "Goals and non-goals"
+GOAL_SECTION_LEGACY = "Goal and non-goals"
 DECISION_COLUMNS = ["ID", "Decision", "Reason", "Source", "Brief ref", "Affects"]
 OPEN_STATES = ("open", "blocked")
 SCOPE_PATH_LIMIT = 8
@@ -273,11 +274,11 @@ def parse_decisions(secs, plan_loc):
 
 
 def check_goal_section(secs, plan_loc):
-    body = find_section(secs, GOAL_SECTION)
+    body = find_section(secs, GOAL_SECTION) or find_section(secs, GOAL_SECTION_LEGACY)
     if body is None:
-        add("A18", plan_loc, "no `## Goal and non-goals` section")
+        add("A18", plan_loc, "no `## Goals and non-goals` section")
     elif not any(line.strip() for _, line in body):
-        add("A18", plan_loc, "`## Goal and non-goals` section is empty")
+        add("A18", plan_loc, "`## Goals and non-goals` section is empty")
 
 
 def table_header(body):

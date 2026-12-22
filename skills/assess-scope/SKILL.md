@@ -22,7 +22,7 @@ Questions per level:
 | Level | Asks |
 | --- | --- |
 | 1. Product and system shape | Is the scope right? Do boundaries and user-facing flows fit the purpose? |
-| 2. Architecture | Do components, data model, interfaces and cross-cutting strategies (security, performance, failure behaviour) hold up? |
+| 2. Architecture | Do components, data model, interfaces and cross-cutting strategies (security, performance, failure behaviour) hold up, and do flows and data structures follow the intended design of the tools, helpers, libraries and applications used or newly implemented? |
 | 3. Design detail | Is the implementation or UI detail sound, consistent and verifiable? |
 
 Levels are assessed top-down. Deep analysis for a level starts only after the level above is settled; its findings inform the next.
@@ -95,7 +95,7 @@ Gather requests: <what is missing>
 ### 6. Handoff
 
 1. Report status is `approved`.
-2. When improvements were agreed, present the agreed-improvements summary in chat in the `propose-plan` brief structure (Plan brief format section there): a draft Main goal and non-goals from the assessment's scope and trigger for the user to confirm, a Level map, a Decision log with a Level column (one row per agreed improvement; Source `user` for a user-decided improvement, `advised` for an implementation-detail improvement settled without asking the user; a key-impact improvement is never `advised`) and the supporting finding ids and evidence.
+2. When improvements were agreed, present the agreed-improvements summary in chat in the `propose-plan` brief structure (Plan brief format section there): a draft Main goals and non-goals from the assessment's scope and trigger for the user to confirm (the main goal only), with the standing clean-solution goal included per `propose-plan` **Plan brief format** (recorded without a confirmation round and never refined away), a Level map, a Decision log with a Level column (one row per agreed improvement; Source `user` for a user-decided improvement, `advised` for an implementation-detail improvement settled without asking the user; a key-impact improvement is never `advised`) and the supporting finding ids and evidence.
 3. Subagents cannot persist anything, so the supervisor keeps findings and agreed decisions complete and self-contained in chat: title [id], level, aspect, severity, evidence `file:line`, agreed direction. The **Intake** phase of `propose-plan` consumes them from the conversation.
 4. On request or when improvements were agreed, point the user to the **Intake** phase of `propose-plan`; `create-plan` follows only once that brief is `approved`. This skill does not invoke either. Without agreed improvements, stop after the report.
 

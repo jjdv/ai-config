@@ -23,6 +23,7 @@ class Project:
         self.tasks = {}
         self.order = None
         self.secondary_value = None
+        self.goal_heading = "## Goals and non-goals"
         self.other_roots = []
         for _ in range(2):
             other = tempfile.mkdtemp(prefix="check-plan-secondary-", dir=TMP_BASE)
@@ -102,7 +103,7 @@ class Project:
             f"**Project root:** `{self.root}`",
             *self.secondary_lines(),
             "",
-            "## Goal and non-goals",
+            self.goal_heading,
             "",
             "Exercise the mechanical checks.",
             "",
@@ -199,6 +200,12 @@ class CheckPlanMechanicalTests(unittest.TestCase):
         code, findings = Project(self).baseline().run()
         self.assertEqual(findings, [])
         self.assertEqual(code, 0)
+
+    def test_a18_legacy_goal_heading_still_passes(self):
+        project = Project(self).baseline()
+        project.goal_heading = "## Goal and non-goals"
+        _, findings = project.run()
+        self.assertFalse(any(f[0] == "A18" for f in findings), findings)
 
     def test_c19_decision_without_acceptance_coverage(self):
         project = Project(self).baseline()
