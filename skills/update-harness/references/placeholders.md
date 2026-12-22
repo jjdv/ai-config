@@ -4,7 +4,7 @@ Canonical rules, skills and agents contain placeholders only where the text must
 
 ## Grammar
 
-- Form: `{{kind:name}}`. `kind` is one of `agent`, `model`, `effort`, `tool`, `path`, `block`, `judgement`; `name` is kebab-case, except for kind `judgement`, whose name is `model:<tier>` or `effort:<tier>`. Kind `tool` carries the capability vocabulary below.
+- Form: `{{kind:name}}`. `kind` is one of `agent`, `model`, `effort`, `tool`, `path`, `block`, `judgement`, `judgement2`; `name` is kebab-case, except for kinds `judgement` and `judgement2`, whose name is `model:<tier>` or `effort:<tier>`. Kind `tool` carries the capability vocabulary below.
 - `\{{` writes a literal `{{`. No block tags, no nesting, no conditionals.
 - Except for the computed execution routing block, the key in `placeholders.json` is the text inside the braces (for example `agent:senior`).
 - Every placeholder used by a canonical item needs an entry in the map, except the computed execution routing block. This file and its siblings in `skills/update-harness/references/` are installed verbatim and are exempt from the placeholder lints (`formats.md` § 1). An unmapped placeholder stops the run (protocol in `adaptation.md`).
@@ -14,8 +14,8 @@ Canonical rules, skills and agents contain placeholders only where the text must
 | Placeholder | Meaning: what the value must be | Allowed in |
 | --- | --- | --- |
 | `{{agent:<name>}}`, one per agent in `agents/` | Argument text that selects that agent inside a spawn call, including a model argument when the tool requires one at the call site | spawn-call examples and delegation instructions only; prose names the agent in plain text |
-| `{{model:<name>}}`, one per tier agent that pins its own model (`junior`, `standard`, `senior`); the helpers `staff` and `principal` use `senior`'s entry | The tool's model identifier for that agent | `model:` frontmatter of `agents/*.md` only |
-| `{{effort:<name>}}`, one per tier agent that pins its own effort (`junior`, `standard`, `senior`); the helpers `staff` and `principal` use `senior`'s entry | The tool's effort value for that agent; empty string means omit the line | `effort:` frontmatter of `agents/*.md` only |
+| `{{model:<name>}}`, one per tier agent that pins its own model (`junior`, `standard`, `senior`, `staff-consultant`, `principal-consultant`); the helpers `staff` and `principal` use `senior`'s entry | The tool's model identifier for that agent | `model:` frontmatter of `agents/*.md` only |
+| `{{effort:<name>}}`, one per tier agent that pins its own effort (`junior`, `standard`, `senior`, `staff-consultant`, `principal-consultant`); the helpers `staff` and `principal` use `senior`'s entry | The tool's effort value for that agent; empty string means omit the line | `effort:` frontmatter of `agents/*.md` only |
 | `{{tool:<capability>}}` | the capability table below | skills, rules, agents; only where the exact tool key must appear |
 | `{{path:agents}}`, `{{path:skills}}` | Installed directories of the tool for agents and skills (`null` for a kind without a `dir` mechanism); values never end in a slash, call sites add the separator | skills, agents |
 | `{{path:browser-tmp}}` | Subdirectory name under `.tmp/` for output of the tool's browser tooling | rules, skills |
@@ -24,6 +24,7 @@ Canonical rules, skills and agents contain placeholders only where the text must
 | `{{block:spawn-rule}}` | Block contract below | the base rule (**Spawn policy**) and delegation skills that spawn agents |
 | `{{block:execution-routing}}` | Computed from per-tier execution settings in [Execution routing](execution-routing.md) | the base rule only |
 | `{{judgement:model:<tier>}}` and `{{judgement:effort:<tier>}}`, `<tier>` is `staff` or `principal` | The judgement model and effort of that tier's supervisor runtime: the value of the `judgement:model:<tier>` or `judgement:effort:<tier>` map entry (`formats.md` § 2) | `supervisor-runtime:*` map values only, never a canonical item |
+| `{{judgement2:model:<tier>}}` and `{{judgement2:effort:<tier>}}`, `<tier>` is `staff-consultant` or `principal-consultant` | The second-judgement model and effort of that consultant tier's supervisor runtime: the value of the `judgement2:model:<tier>` or `judgement2:effort:<tier>` map entry (`formats.md` § 2); `null` or missing when the tool has no second-judgement backend configured | `supervisor-runtime2:*` map values only, never a canonical item |
 
 ### Capability vocabulary (`tool:<capability>`, closed set)
 
@@ -71,6 +72,6 @@ A stored `block:*` value is multi-line text the adapting agent authors from the 
 
 - Use a placeholder only when the text must change per tool. Plain agent names (`senior`) stay plain in prose, and capabilities stay plain wording unless the exact key must appear (capability vocabulary above).
 - Third-party products (for example a browser automation product, a design tool) may be named; their tool keys and ids may not.
-- `{{model:*}}` and `{{effort:*}}` never appear outside agent frontmatter; `{{judgement:*}}` never appears in a canonical item.
+- `{{model:*}}` and `{{effort:*}}` never appear outside agent frontmatter; `{{judgement:*}}` and `{{judgement2:*}}` never appear in a canonical item.
 - Adaptation note: a line starting `> **Adapt for tool:** <instruction>` tells the adapting agent what to render at that spot (rules come from `profile.md`). The agent applies it and drops the line. Notes name no tool and no model.
 - Do not add placeholder kinds, capabilities or names without a maintainer decision (see the repo's maintainer guide), and update this table in the same change.
