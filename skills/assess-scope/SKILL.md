@@ -1,6 +1,6 @@
 ---
 name: assess-scope
-description: "Analyze an existing feature or code scope across aspects (architecture, data, UX, UI, performance, security and others) and levels (product and system shape, architecture, design detail), report evidence-backed findings and, where warranted, propose improvements. Fully read-only: writes no files, everything is delivered in chat; findings and agreed improvements are consumed by the Intake phase of `propose-plan` from the conversation. Use when the user asks to assess, audit, analyze or evaluate an existing feature or module, find what to improve in it, or review its design rather than a diff."
+description: "Analyze an existing feature or code scope across aspects (architecture, data, UX, UI, performance, security and others) and levels (product and system shape, architecture, design detail), report evidence-backed findings and, where warranted, propose improvements. Fully read-only: writes no files, everything is delivered in chat; findings and agreed improvements are consumed by Step 1. Main goal of `propose-plan` from the conversation. Use when the user asks to assess, audit, analyze or evaluate an existing feature or module, find what to improve in it, or review its design rather than a diff."
 ---
 
 # Assess scope
@@ -9,7 +9,7 @@ description: "Analyze an existing feature or code scope across aspects (architec
 
 **Delegation:** mandatory **base** rule is the single source of truth for spawn policy, advisory authorization, tiers, levels, and scout behaviour; this skill does not restate it.
 
-Turn an existing scope into a **findings report**: the as-built picture recovered first, then every aspect assessed level by level, each finding backed by evidence, improvements proposed only where warranted. **Read-only guarantee:** the assessment creates, edits or deletes no file anywhere, notes included. All communication happens in chat and all context stays in the chat history. Fixes are handed to the **Intake** phase of `propose-plan`, which produces an approved brief, then `create-plan`, which takes the findings and agreements from the conversation.
+Turn an existing scope into a **findings report**: the as-built picture recovered first, then every aspect assessed level by level, each finding backed by evidence, improvements proposed only where warranted. **Read-only guarantee:** the assessment creates, edits or deletes no file anywhere, notes included. All communication happens in chat and all context stays in the chat history. Fixes are handed to `propose-plan` (starting at Step 1. Main goal), which produces an approved brief, then `create-plan`, which takes the findings and agreements from the conversation.
 
 Not a diff-focused review and not `propose-plan` (greenfield decisions).
 
@@ -29,7 +29,7 @@ Levels are assessed top-down. Deep analysis for a level starts only after the le
 
 ## Roles, tiers, parallelism
 
-Tier selection, gather/think splitting, parallelism and spawning follow **base** and `propose-plan` (**Tier selection**, **Splitting for cost**, **Parallelism**, **Phases**), with these changes:
+Tier selection, gather/think splitting, parallelism and spawning follow **base** and `propose-plan` (**Tier selection**, **Splitting for cost**, **Parallelism**, **Five steps**), with these changes:
 
 - Every agent is read-only and writes no files; subagents return results to the supervisor, who keeps them in the conversation.
 - Brief upkeep does not apply (no files are written).
@@ -65,7 +65,7 @@ Repeat per level, top-down.
 2. Spawn a `senior` sub-supervisor for the level's thinking wave. Its prompt must explicitly grant the **Strategic exception** (`delegation` skill); without that grant the senior returns `needs upgrade` instead of spawning `staff`. It spawns one `staff` thinker per aspect with items at this level (parallel where independent), passing: scope, project root, as-built picture, fact sheets, findings and decisions from higher levels, the aspect's scope limited to this level. A `minor` aspect is folded into the closest related aspect's thinker.
 3. Each thinker returns findings in the **finding format** below. A finding with no problem is not reported. Key impact and implementation detail follow `propose-plan` **Levels and aspects**: a key-impact improvement goes to phase 4 step 5 as a question, even when one direction looks dominant; an implementation-detail improvement is recorded as **advised** with its reason and listed in the report, not asked; when its directions are of similar value, the level's senior sub-supervisor obtains a `staff` second opinion (**Strategic exception**) and the chosen direction is recorded as **advised** with its reason.
 4. A new aspect reported by a thinker goes through phase 3 step 2 and is assessed at its levels.
-5. Key-impact improvements, and forks in the improvement direction (directions of similar value) that are key impact, are asked with `ask-questions`: one batched round per level, upstream aspects first, following `propose-plan` § Ask-questions rounds, up to 4 related questions per call, a recommended option listed first with its reason.
+5. Key-impact improvements, and forks in the improvement direction (directions of similar value) that are key impact, are asked with `ask-questions`: one batched round per level, upstream aspects first, following the ask-questions rounds of `propose-plan` Step 3. Key decisions and directions and Step 4. Key elements per direction, up to 4 related questions per call, a recommended option listed first with its reason.
 6. After each round, the supervisor restates the answers in chat as agreed decisions. An answer that changes a downstream finding or a level assignment re-spawns the affected thinkers.
 
 Finding format returned by a thinker:
@@ -96,8 +96,8 @@ Gather requests: <what is missing>
 
 1. Report status is `approved`.
 2. When improvements were agreed, present the agreed-improvements summary in chat in the `propose-plan` brief structure (Plan brief format section there): a draft Main goals and non-goals from the assessment's scope and trigger for the user to confirm (the main goal only), with the standing clean-solution goal included per `propose-plan` **Plan brief format** (recorded without a confirmation round and never refined away), a Level map, a Decision log with a Level column (one row per agreed improvement; Source `user` for a user-decided improvement, `advised` for an implementation-detail improvement settled without asking the user; a key-impact improvement is never `advised`) and the supporting finding ids and evidence.
-3. Subagents cannot persist anything, so the supervisor keeps findings and agreed decisions complete and self-contained in chat: title [id], level, aspect, severity, evidence `file:line`, agreed direction. The **Intake** phase of `propose-plan` consumes them from the conversation.
-4. On request or when improvements were agreed, point the user to the **Intake** phase of `propose-plan`; `create-plan` follows only once that brief is `approved`. This skill does not invoke either. Without agreed improvements, stop after the report.
+3. Subagents cannot persist anything, so the supervisor keeps findings and agreed decisions complete and self-contained in chat: title [id], level, aspect, severity, evidence `file:line`, agreed direction. Step 1. Main goal of `propose-plan` consumes them from the conversation.
+4. On request or when improvements were agreed, point the user to `propose-plan` (all five steps, starting at Step 1. Main goal); `create-plan` follows only once that brief is `approved`. This skill does not invoke either. Without agreed improvements, stop after the report.
 
 ## Report format
 
