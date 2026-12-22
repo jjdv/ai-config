@@ -8,6 +8,8 @@ invocation: explicit
 
 Full reconcile between the repo and the **current tool**. Narrower runs of the same procedure for named items: `update-harness`. Formats and the sync-state table: `update-harness/references/formats.md` (§ 2 files, § 3 hashes, § 4 states). Placeholders: `update-harness/references/placeholders.md`. Adaptation, reverse adaptation, unmapped protocol, canonical-write checks and the verify checklist: `update-harness/references/adaptation.md`. This file restates none of them.
 
+**Run the entire merge in the current agent (mandatory).** The agent that initiated this process executes every step itself; do not delegate any part to subagents — no spawns for scouting, inventory, rendering, verification, or review. This overrides the usual delegation for harness skill workflows for this skill only.
+
 ## 1. Scope
 
 - Runs against **this tool's registry only**. Other tools catch up through their own `merge-ai-config` run; never read or write another tool's directory under `<xdg>/ai/`.

@@ -84,3 +84,5 @@ When the user invokes or attaches a harness skill whose procedure includes **rep
 2. **Delegate execution** per **Delegation** (scout, split, tiers) with the full skill text + user inputs in the prompt.
 3. **Forbidden:** Running the skill’s inventory/delete/implement loop entirely in the main thread because the steps are “documented.”
 
+**Exception:** `merge-ai-config` runs undelegated in the initiating agent per its own skill.
+
